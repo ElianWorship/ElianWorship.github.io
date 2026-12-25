@@ -512,7 +512,7 @@ function goGratitude(){captureDiaryDraft();currentDate=dateKey();diaryTab='grati
   }finally{busy=false;shell.inert=false}}
   window.ewStorage={raw,write,db};
   const src=document.getElementById('ew-main-source'),main=document.createElement('script');main.textContent=src.textContent;src.replaceWith(main);
-  const praise=document.createElement('script');praise.src='./praise-sync.js';document.body.append(praise);
+  const praise=document.createElement('script');praise.src='./praise-sync.js?v=31';document.body.append(praise);
  }catch(e){console.error('Elian storage initialization',e);if(db)db.close();app.innerHTML='<section class="panel" style="margin:20px;padding:20px"><h2>개인 기록을 불러오지 못했습니다</h2><p>기존 데이터를 덮어쓰지 않기 위해 앱을 멈췄습니다. 다른 엘리안 워십 창을 닫고 다시 시도해 주세요. 사이트 데이터를 삭제하지 마세요.</p><button class="primary" onclick="location.reload()">다시 시도</button><button class="secondary" id="ew-legacy-export">전환 전 기록 백업</button><p class="hint">전환 전 기록은 이전 복사본이며 최신 기록이 아닐 수 있습니다.</p></section>';document.getElementById('ew-legacy-export').onclick=()=>{try{const g=(k,d)=>JSON.parse(localStorage.getItem(prefix+k))??d;const data={version:1,checked:g('checked',[]),faithStickers:g('faith-stickers',{}),readDates:g('read-dates',{}),journal:g('journal',{}),diaryExtras:g('diary-extras',{}),scriptureCards:g('scripture-cards',[]),songs:g('songs',[]),last:g('last',{b:0,c:1}),alertPrefs:g('alert-prefs',{}),alertSeen:g('alert-seen',{}),alertPraiseStart:g('alert-praise-start',0)};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='elian-legacy-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch{alert('이전 기록에 접근할 수 없습니다.')}};}
 })();
 </script>

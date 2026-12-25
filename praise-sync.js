@@ -1,7 +1,7 @@
-/* Elian Worship — public YouTube catalogue, v0.6 */
+/* Elian Worship — public YouTube catalogue, v3.1 */
 (() => {
   'use strict';
-  const state = { data: null, pending: null, tab: 'latest', query: '', limit: 24 };
+  const state = { data: null, pending: null, tab: 'home', query: '', limit: 24 };
   const idOK = id => typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id);
   const listOK = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,150}$/.test(id);
   const node = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
@@ -39,22 +39,35 @@
     if(playlist||item.embeddable!==false){const f=node('iframe','yt-playframe');f.title='유튜브 공식 플레이어';f.src=playlist?'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(item.id):'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(item.id);f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';area.append(f);}else area.append(node('p','yt-note','이 영상은 외부 앱에서 재생할 수 없습니다. 유튜브에서 감상해 주세요.'));
     const links=node('div','yt-links');links.append(external('유튜브에서 열기 ↗',url));const close=node('button','secondary','플레이어 닫기');close.onclick=()=>{area.replaceChildren();area.hidden=true;};links.append(close);area.append(links);area.hidden=false;area.scrollIntoView({block:'start',behavior:'smooth'});
   }
+  function drawPreview(root,longs){
+    const grid=root.querySelector('.yt-preview-grid');grid.replaceChildren();
+    const latest=longs.filter(x=>!isMusic(x)).slice().sort((a,b)=>String(b.publishedAt).localeCompare(String(a.publishedAt))).slice(0,4);
+    if(!latest.length){grid.append(node('p','yt-empty','표시할 최신 찬양이 없습니다.'));return;}
+    for(const x of latest){
+      const b=node('button','yt-preview-item');b.type='button';b.setAttribute('aria-label',x.title+' 재생');
+      const thumb=node('span','yt-preview-thumb','♫');const u=imageURL(x.thumbnail);if(u){const img=node('img');img.alt='';img.loading='lazy';img.src=u;img.onerror=()=>img.remove();thumb.replaceChildren(img);}
+      const d=duration(x.duration);if(d)thumb.append(node('span','yt-duration','▶ '+d));
+      b.append(thumb,node('strong','yt-preview-title',x.title));b.onclick=()=>selectItem(x);grid.append(b);
+    }
+  }
   function draw(root){
     if(!root.isConnected)return;
-    const list=root.querySelector('.yt-list'), status=root.querySelector('.yt-status'), more=root.querySelector('.yt-more');list.replaceChildren();more.hidden=true;
+    const list=root.querySelector('.yt-list'), status=root.querySelector('.yt-status'), more=root.querySelector('.yt-more'), results=root.querySelector('.yt-results'), preview=root.querySelector('.yt-preview');list.replaceChildren();more.hidden=true;
+    const q=state.query.trim().toLocaleLowerCase('ko-KR');const overview=state.tab==='home';results.hidden=overview&&!q;preview.hidden=!!q;
     root.querySelectorAll('[data-yt-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ytTab===state.tab)));
-    root.querySelector('.yt-section-title').textContent=categories.find(x=>x[0]===state.tab)?.[1]||'찬양';
-    if(!state.data){status.textContent='찬양 목록을 불러오는 중…';return;}
-    const playlist=state.tab==='playlists';
-    const shorts=state.data.videos.filter(isShort), longs=state.data.videos.filter(x=>!isShort(x));
-    // General music is retained, not silently deleted. Explicitly branded music is labelled.
-    const source=playlist?state.data.playlists:state.tab==='shorts'?shorts:longs;
+    root.querySelector('.yt-section-title').textContent=overview?'전체 검색 결과':categories.find(x=>x[0]===state.tab)?.[1]||'찬양';
+    root.querySelector('[data-yt-back]').hidden=overview;
+    root.querySelector('.yt-search input').placeholder=overview?'찬양 제목을 검색하세요':'선택한 목록에서 검색';
+    if(!state.data){status.textContent='찬양 목록을 불러오는 중…';root.querySelector('.yt-preview-grid').replaceChildren(node('p','yt-empty','최신 영상을 불러오는 중…'));return;}
+    const playlist=state.tab==='playlists';const shorts=state.data.videos.filter(isShort),longs=state.data.videos.filter(x=>!isShort(x));
+    drawPreview(root,longs);
+    const source=overview?state.data.videos:playlist?state.data.playlists:state.tab==='shorts'?shorts:longs;
     const counts={latest:Math.min(24,longs.length),all:longs.length,playlists:state.data.playlists.length,shorts:shorts.length};
     root.querySelectorAll('[data-count]').forEach(el=>el.textContent=counts[el.dataset.count].toLocaleString('ko-KR')+'개');
-    const q=state.query.trim().toLocaleLowerCase('ko-KR');
+    if(results.hidden)return;
     const matched=source.filter(x=>!q||x.title.toLocaleLowerCase('ko-KR').includes(q));
     const filtered=state.tab==='latest'&&!q?matched.slice(0,24):matched;
-    status.textContent=(playlist?'재생목록 ':state.tab==='shorts'?'쇼츠 ':'롱폼 분류 ')+filtered.length.toLocaleString('ko-KR')+'개'+(state.tab==='latest'&&!q?' · 최신 24개':'')+' · 갱신 '+dateText(state.data.updatedAt);
+    status.textContent=(playlist?'재생목록 ':state.tab==='shorts'?'쇼츠 ':overview?'영상 ':'일반 동영상 ')+filtered.length.toLocaleString('ko-KR')+'개'+(state.tab==='latest'&&!q?' · 최신 24개':'')+' · 갱신 '+dateText(state.data.updatedAt);
     if(!filtered.length){list.append(node('p','yt-empty','검색 결과가 없습니다.'));return;}
     for(const x of filtered.slice(0,state.limit)){
       const b=node('button','yt-item');b.type='button';b.setAttribute('aria-label',x.title+' 재생');const thumb=node('span','yt-thumb','♫');const t=playlist?(x.thumbnails?.high||x.thumbnails?.medium||x.thumbnails?.default)?.url:x.thumbnail;const u=imageURL(t);if(u){const img=node('img');img.alt='';img.loading='lazy';img.src=u;img.onerror=()=>img.remove();thumb.replaceChildren(img);}const dur=playlist?`${Number(x.count)||0}개`:duration(x.duration);if(dur)thumb.append(node('span','yt-duration',dur));
@@ -62,10 +75,20 @@
     }
     more.hidden=filtered.length<=state.limit;
   }
-  function init(){const root=document.getElementById('yt-catalogue');if(!root)return;const input=root.querySelector('input');input.value=state.query;input.oninput=()=>{state.query=input.value;state.limit=24;draw(root);};root.querySelectorAll('[data-yt-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.ytTab;state.limit=24;draw(root);root.querySelector('.yt-section-title').scrollIntoView({block:'nearest',behavior:'smooth'});});root.querySelector('.yt-more').onclick=()=>{state.limit+=24;draw(root);};const refresh=root.querySelector('[data-yt-refresh]');const load=async()=>{refresh.disabled=true;try{await getData(true);draw(root);}catch{if(root.isConnected){draw(root);root.querySelector('.yt-status').textContent=state.data?'갱신 실패 · 기존 목록 표시 중':'목록을 불러오지 못했습니다. 새로고침 또는 공식 채널을 이용하세요.';}}finally{refresh.disabled=false;}};refresh.onclick=load;draw(root);load();}
+  function init(){
+    const root=document.getElementById('yt-catalogue');if(!root)return;const input=root.querySelector('input');input.value=state.query;
+    input.oninput=()=>{state.query=input.value;state.limit=24;draw(root);};
+    const choose=(tab,clear=false)=>{state.tab=tab;state.limit=24;if(clear){state.query='';input.value='';}draw(root);if(tab!=='home')root.querySelector('.yt-section-title').scrollIntoView({block:'nearest',behavior:'smooth'});};
+    root.querySelectorAll('[data-yt-tab]').forEach(b=>b.onclick=()=>choose(b.dataset.ytTab));
+    root.querySelector('[data-yt-preview-all]').onclick=()=>choose('latest',true);
+    root.querySelector('[data-yt-back]').onclick=()=>choose('home',true);
+    root.querySelector('.yt-more').onclick=()=>{state.limit+=24;draw(root);};
+    const refresh=root.querySelector('[data-yt-refresh]');const load=async()=>{refresh.disabled=true;try{await getData(true);draw(root);}catch{if(root.isConnected){draw(root);const msg=state.data?'갱신 실패 · 기존 목록 표시 중':'목록을 불러오지 못했습니다. 새로고침 또는 공식 채널을 이용하세요.';root.querySelector('.yt-status').textContent=msg;if(!state.data)root.querySelector('.yt-preview-grid').replaceChildren(node('p','yt-empty',msg));}}finally{refresh.disabled=false;}};
+    refresh.onclick=load;draw(root);load();
+  }
   screens.praise=()=>{
-    queueMicrotask(init);
-    return head('은혜 찬양')+feature('praise','ELIAN WORSHIP','말씀으로 드리는 예배','창작 CCM과 믿음의 고백을 담은 찬양을 만나보세요.',link('공식 채널에서 듣기',CHANNEL,'primary'))+`<section id="yt-player" class="panel" hidden></section>`+panel(`<div id="yt-catalogue"><div class="yt-intro"><div><span class="yt-eyebrow">ELIAN WORSHIP · CCM</span><h2>오늘, 어떤 찬양을 들을까요?</h2><p class="yt-note">말씀과 찬양으로 채우는 하루</p></div><img src="assets/praise.webp" alt=""></div><div class="yt-categories" role="group" aria-label="찬양 종류">${categoryHTML()}</div><button type="button" class="yt-mood yt-daily-link" onclick="go('mood')"><img src="${sunURL}" alt=""><span><strong>오늘의 찬양</strong><small>매일 한 곡 · 랜덤 찬양 추천</small></span><b aria-hidden="true">›</b></button><div class="yt-listhead"><h2 class="yt-section-title">최신 찬양</h2><span>YOUTUBE</span></div><label class="yt-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="선택한 목록에서 제목 검색" placeholder="듣고 싶은 찬양을 검색하세요"></label><div class="yt-status" role="status"></div><div class="yt-list"></div><button type="button" class="secondary yt-more" hidden>영상 더 보기</button><div class="yt-links"><button class="secondary" type="button" data-yt-refresh>목록 새로고침</button>${link('공식 채널',CHANNEL)}${link('공식 쇼츠',CHANNEL+'/shorts')}</div><p class="yt-note yt-disclaimer">제목의 쇼츠 표시를 기준으로 자동 분류합니다. 표시가 없는 쇼츠나 일반 음악이 일부 포함될 수 있습니다.</p></div>`);
+    state.tab='home';state.query='';state.limit=24;queueMicrotask(init);
+    return `<header class="subhero yt-compact-hero"><img src="assets/hero.webp" alt="엘리안 워십"><button class="homebutton" onclick="go('home')">‹ 홈</button>${alertBell()}</header><div class="yt-brandline">말씀 찬양과 믿음의 고백으로 만든 <strong>창작 찬양 CCM</strong></div><section id="yt-player" class="panel" hidden></section>`+panel(`<div id="yt-catalogue"><div class="yt-intro"><div><span class="yt-eyebrow">ELIAN WORSHIP · CCM</span><h2>오늘, 어떤 찬양을 들을까요?</h2></div><img src="assets/praise.webp" alt=""></div><label class="yt-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="찬양 제목 검색" placeholder="찬양 제목을 검색하세요"></label><div class="yt-categories" role="group" aria-label="찬양 종류">${categoryHTML()}</div><section class="yt-preview"><div class="yt-preview-head"><h2><span aria-hidden="true" class="yt-redplay">▶</span> 최신 유튜브 영상</h2><button type="button" class="yt-textbutton" data-yt-preview-all>전체 보기 ›</button></div><div class="yt-preview-grid"></div></section><section class="yt-results" hidden><div class="yt-listhead"><h2 class="yt-section-title">최신 찬양</h2><button type="button" class="yt-textbutton" data-yt-back>전체 메뉴</button></div><div class="yt-status" role="status"></div><div class="yt-list"></div><button type="button" class="secondary yt-more" hidden>영상 더 보기</button></section><button type="button" class="yt-mood yt-daily-link" onclick="go('mood')"><img src="${sunURL}" alt=""><span><strong>오늘의 찬양</strong><small>매일 한 곡 · 랜덤 찬양 추천</small></span><b aria-hidden="true">›</b></button><div class="yt-links"><button class="secondary" type="button" data-yt-refresh>목록 새로고침</button>${link('공식 채널',CHANNEL)}${link('공식 쇼츠',CHANNEL+'/shorts')}</div><p class="yt-note yt-disclaimer">제목의 쇼츠 표시를 기준으로 자동 분류합니다. 표시가 없는 쇼츠나 일반 음악이 일부 포함될 수 있습니다.</p></div>`);
   };
   // Daily recommendation: use only playlist membership supplied by the server-side sync.
   const dateInSeoul=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -105,5 +128,8 @@
   screens.mood=dailyScreen; screens.manage=dailyScreen;
   const originalMore=screens.more;
   screens.more=()=>originalMore().replace(btn('찬양 분류 관리',"go('manage')",'secondary'),'').replace('버전 0.3','버전 0.6');
+  style.textContent+=`
+  .page[data-page=praise] .yt-compact-hero{margin-bottom:0;background:#e9e3d6}.page[data-page=praise] .yt-compact-hero img{width:100%;height:clamp(110px,29vw,158px);object-fit:cover;object-position:center 44%}.page[data-page=praise] .yt-compact-hero .ew-bell{width:42px;top:9px;right:10px}.page[data-page=praise] .yt-brandline{font-size:clamp(12px,3.4vw,16px);font-weight:700;text-align:center;line-height:1.55;padding:12px 0;color:#4f3a2c;letter-spacing:-.035em}.yt-brandline strong{color:#a84232}.page[data-page=praise] .panel{background:#fffdfb;padding:13px}.page[data-page=praise] .yt-intro{margin-bottom:0}.page[data-page=praise] .yt-intro img{width:43px}.page[data-page=praise] .yt-intro h2{margin:3px 0;font-size:clamp(18px,4.8vw,22px)}.yt-categories{gap:8px}.yt-category{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;column-gap:8px;row-gap:2px;min-height:79px;padding:9px 8px;border-radius:14px}.yt-cat-icon{width:35px;height:35px;grid-row:1 / 4;grid-column:1}.yt-cat-icon svg{width:23px;height:23px}.yt-category strong,.yt-category small,.yt-cat-count{grid-column:2}.yt-category strong{font-size:clamp(13px,3.4vw,16px);line-height:1.2}.yt-category small{font-size:10px;line-height:1.3}.yt-cat-count{font-size:10px}.yt-preview,.yt-results{margin-top:18px;padding-top:15px;border-top:1px solid #f0e4dc}.yt-preview-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}.page[data-page=praise] .yt-preview-head h2{margin:0;font-size:clamp(15px,4vw,19px);display:flex;align-items:center;gap:6px}.yt-redplay{background:#df3127;color:white;font-size:11px;display:inline-grid;place-items:center;width:24px;height:17px;border-radius:5px}.yt-textbutton{border:0;background:transparent;padding:7px 0;color:#a84232;font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}.yt-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.yt-preview-item{background:transparent;border:0;padding:0;text-align:left;color:#173d44;min-width:0;cursor:pointer}.yt-preview-thumb{display:grid;place-items:center;position:relative;aspect-ratio:16/9;width:100%;border-radius:9px;overflow:hidden;background:#e8ded6;color:#986757}.yt-preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}.yt-preview-title{font-size:11px;font-weight:650;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:5px 1px 0}.yt-preview-grid>.yt-empty{grid-column:1/-1}.yt-preview-item:focus-visible,.yt-textbutton:focus-visible{outline:2px solid #205f66;outline-offset:2px}.yt-mood{margin-bottom:8px}@media(max-width:350px){.yt-category{min-height:83px;padding:8px 5px;grid-template-columns:30px minmax(0,1fr);column-gap:5px}.yt-cat-icon{width:30px;height:30px}.yt-category small{font-size:9px}.yt-brandline{padding:10px 0}.page[data-page=praise] .panel{padding:10px}}
+  `;
   if(['home','praise','mood','manage','more'].includes(page))render();
 })();
