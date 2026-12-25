@@ -380,7 +380,26 @@ html.ew-booting #ew-launch{opacity:1;visibility:visible;pointer-events:auto;tran
 .page[data-page=bible] .bible-summary .stats>div:nth-child(3){background:#edf4e4;border-color:#b8d1a1}
 .page[data-page=bible] .bible-summary .stats>div:nth-child(3) b{font-size:clamp(22px,6vw,29px);color:#245b32;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.25}
 .book-current-percent{color:#245b32;background:#edf4e4;border-radius:6px;padding:2px 5px;white-space:nowrap;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
-</style></head><body><div id="ew-launch" role="status" aria-label="엘리안 워십을 여는 중"><img src="icon-192.png" width="96" height="96" alt=""></div><main class="shell"><div id="app"></div><nav class="nav" aria-label="주 메뉴"><div class="navin" id="nav"></div></nav></main><script>
+</style><style id="ew-compact-calendar">
+/* V4.2 compact calendar — the lunar toggle does not re-render the editor. */
+.page[data-page=diary] .journal-month{display:flex;flex-wrap:nowrap;gap:5px;padding:3px 0;justify-content:flex-start;align-items:center}
+.page[data-page=diary] .journal-month b{font-size:clamp(12px,3.7vw,15px);white-space:nowrap;flex-shrink:0}
+.page[data-page=diary] .journal-month .chip{padding:4px 7px;min-width:30px;min-height:34px;flex:0 0 auto}
+.page[data-page=diary] .journal-month .journal-lunar-toggle{margin-left:auto;font-size:11px;min-width:37px;min-height:30px;padding:3px 6px;background:#fff;color:#245b83;border:1px solid #b9d2e7;white-space:nowrap}
+.page[data-page=diary] .journal-month .journal-lunar-toggle[aria-pressed=true]{background:#e3effa;border-color:#759cbe;color:#174665}
+.page[data-page=diary] .journal-month .journal-today{margin-left:0;font-size:12px;min-width:38px}
+.page[data-page=diary] .journal-cal{gap:3px;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+.page[data-page=diary] .journal-cal button,.page[data-page=diary] .journal-cal button.sun,.page[data-page=diary] .journal-cal button.sat,.page[data-page=diary] .journal-cal button.holiday{width:100%;height:auto;aspect-ratio:1/1;min-height:42px;padding:2px 1px;gap:1px;justify-content:center;line-height:1.05;overflow:hidden}
+.page[data-page=diary] .journal-cal.show-lunar button{min-height:50px}
+.page[data-page=diary] .journal-cal .jday{font-size:clamp(13px,3.8vw,17px);line-height:1.1;flex:none}
+.page[data-page=diary] .journal-cal .jlunar{font-size:9px;line-height:1.1;min-height:0;margin:0;flex:none}
+.page[data-page=diary] .journal-cal .jholiday{font-size:8px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin:0;flex:none}
+.page[data-page=diary] .journal-cal .diary-dots{margin:1px 0 0;min-height:0;gap:2px;flex:none}
+.page[data-page=diary] .journal-cal .diary-dots:empty{display:none}
+.page[data-page=diary] .journal-cal .diary-dots i{width:5px;height:5px}
+@media(max-width:350px){.page[data-page=diary] .journal-month{gap:3px;flex-wrap:wrap}.page[data-page=diary] .journal-month .chip{padding:3px 5px;min-width:26px}.page[data-page=diary] .journal-month .journal-lunar-toggle{min-width:34px}.page[data-page=diary] .journal-cal.show-lunar button{min-height:50px}}
+</style>
+</head><body><div id="ew-launch" role="status" aria-label="엘리안 워십을 여는 중"><img src="icon-192.png" width="96" height="96" alt=""></div><main class="shell"><div id="app"></div><nav class="nav" aria-label="주 메뉴"><div class="navin" id="nav"></div></nav></main><script>
 (()=>{const nav=document.querySelector('.nav');const fit=()=>{const h=nav.getBoundingClientRect().height;if(nav.querySelector("button")&&h>0)document.documentElement.style.setProperty('--ew-nav-height',Math.ceil(h)+'px')};if('ResizeObserver' in window)new ResizeObserver(fit).observe(nav);window.addEventListener('resize',fit);window.addEventListener('pageshow',fit);fit()})();
 </script><div id="toast" class="toast hidden" role="status"></div><script id="ew-analytics">
 (()=>{
@@ -482,7 +501,9 @@ function diarySwitch(t){captureDiaryDraft();diaryTab=t;diaryEditing='';render()}
 function editJournal(k,t=diaryTab,id=''){captureDiaryDraft();currentDate=k;diaryTab=t;diaryEditing=id;render()}
 function changeMonth(n){captureDiaryDraft();let [y,m]=currentDate.split('-').map(Number);currentDate=dateKey(new Date(y,m-1+n,1));diaryEditing='';render()}
 function diaryDots(k){return `<span class="diary-dots" aria-hidden="true">${journal[k]?'<i class="dot-gratitude"></i>':''}${diaryExtras.daily[k]?'<i class="dot-daily"></i>':''}${diaryList(k).length?'<i class="dot-schedule"></i>':''}</span>`}
-function journalCalendar(){const [y,m]=currentDate.split('-').map(Number),start=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),now=dateKey();return `<div class="row space journal-month"><button class="chip" onclick="changeMonth(-1)" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button class="chip" onclick="changeMonth(1)" aria-label="다음 달">›</button><button class="chip journal-today" onclick="editJournal(dateKey())">오늘</button></div><div class="cal journal-cal">${['일','월','화','수','목','금','토'].map((x,i)=>`<small class="${i===0?'sun':i===6?'sat':''}">${x}</small>`).join('')}${'<span class="empty"></span>'.repeat(start)}${Array.from({length:n},(_,i)=>{const d=i+1,k=dateKey(new Date(y,m-1,d)),w=(start+i)%7,h=JOURNAL_HOLIDAYS[k]||'',l=journalLunar(y,m,d);return `<button class="${k===currentDate?'chosen ':''}${k===now?'today-date ':''}${h?'holiday ':w===0?'sun ':w===6?'sat ':''}" onclick="editJournal('${k}')" aria-pressed="${k===currentDate}" aria-label="${k}${h?' '+h:''}${l?' 음력 '+l:''}${journal[k]?' 감사일기':''}${diaryExtras.daily[k]?' 일상 기록':''}${diaryList(k).length?' 일정':''}"><span class="jday">${d}</span><span class="jlunar">${l}</span><span class="jholiday">${h}</span>${diaryDots(k)}</button>`}).join('')}</div><div class="journal-legend"><span class="diary-gratitude">● 감사일기</span><span class="diary-daily">● 일상 기록</span><span class="diary-schedule">● 일정</span><span>작은 숫자: 음력</span></div>${y<2026||y>2050?'<p class="hint">공휴일 이름은 2026~2050년 제공됩니다.</p>':y>2027?'<p class="hint">공휴일은 현행 규정 기준 예상 날짜입니다.</p>':''}`}
+let diaryShowLunar=false;
+function toggleDiaryLunar(){diaryShowLunar=!diaryShowLunar;const body=document.getElementById('journal-calendar-body');if(body){body.innerHTML=journalCalendar();body.querySelector('.journal-lunar-toggle')?.focus({preventScroll:true});}}
+function journalCalendar(){const [y,m]=currentDate.split('-').map(Number),start=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),now=dateKey();return `<div class="row space journal-month"><button class="chip" onclick="changeMonth(-1)" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button class="chip" onclick="changeMonth(1)" aria-label="다음 달">›</button><button type="button" class="chip journal-lunar-toggle" onclick="toggleDiaryLunar()" aria-pressed="${diaryShowLunar}" aria-label="음력 표시">음력${diaryShowLunar?' ✓':''}</button><button class="chip journal-today" onclick="editJournal(dateKey())">오늘</button></div><div class="cal journal-cal${diaryShowLunar?' show-lunar':''}">${['일','월','화','수','목','금','토'].map((x,i)=>`<small class="${i===0?'sun':i===6?'sat':''}">${x}</small>`).join('')}${'<span class="empty"></span>'.repeat(start)}${Array.from({length:n},(_,i)=>{const d=i+1,k=dateKey(new Date(y,m-1,d)),w=(start+i)%7,h=JOURNAL_HOLIDAYS[k]||'',l=diaryShowLunar?journalLunar(y,m,d):'';return `<button class="${k===currentDate?'chosen ':''}${k===now?'today-date ':''}${h?'holiday ':w===0?'sun ':w===6?'sat ':''}" onclick="editJournal('${k}')" aria-pressed="${k===currentDate}" aria-label="${k}${h?' '+h:''}${l?' 음력 '+l:''}${journal[k]?' 감사일기':''}${diaryExtras.daily[k]?' 일상 기록':''}${diaryList(k).length?' 일정':''}"><span class="jday">${d}</span>${l?`<span class="jlunar">${l}</span>`:''}${h?`<span class="jholiday" title="${esc(h)}">${esc(h)}</span>`:''}${diaryDots(k)}</button>`}).join('')}</div><div class="journal-legend"><span class="diary-gratitude">● 감사일기</span><span class="diary-daily">● 일상 기록</span><span class="diary-schedule">● 일정</span>${diaryShowLunar?'<span>작은 숫자: 음력</span>':''}</div>${y<2026||y>2050?'<p class="hint">공휴일 이름은 2026~2050년 제공됩니다.</p>':y>2027?'<p class="hint">공휴일은 현행 규정 기준 예상 날짜입니다.</p>':''}`}
 function diaryEmojiButtons(g='전체'){return DIARY_GROUPS[g].map(i=>{const [emoji,label]=JOURNAL_EMOJIS[i];return `<button type="button" aria-label="${label} 이모지 넣기" title="${label}" onmousedown="event.preventDefault()" onclick="insertJournalEmoji(${i})">${emoji}</button>`}).join('')}
 function journalEmojiPicker(){return `<details class="journal-emojis"><summary>😊 이모지 선택</summary><label for="emoji-category">분류</label><select id="emoji-category" onchange="document.getElementById('diary-emojis-grid').innerHTML=diaryEmojiButtons(this.value)">${Object.keys(DIARY_GROUPS).map(x=>`<option>${x}</option>`).join('')}</select><div id="diary-emojis-grid" class="journal-emoji-grid" role="group" aria-label="이모지">${diaryEmojiButtons()}</div></details>`}
 function insertJournalEmoji(i){const el=document.getElementById('entry'),item=JOURNAL_EMOJIS[i];if(!el||!item)return;const a=el.selectionStart??el.value.length,b=el.selectionEnd??a;el.setRangeText(item[0],a,b,'end');const pos=el.selectionEnd;el.focus({preventScroll:true});el.setSelectionRange(pos,pos);captureDiaryDraft()}
@@ -492,23 +513,172 @@ async function deleteJournal(){if(!confirm('이 기록을 삭제할까요?'))ret
 async function toggleDiarySchedule(k,id){captureDiaryDraft();const next=diaryList(k).map(a=>a.id===id?{...a,done:!a.done}:a);if(await saveDiaryExtras({...diaryExtras,schedule:{...diaryExtras.schedule,[k]:next}}))render()}
 function diaryScheduleRows(k){return diaryList(k).slice().sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')).map(a=>`<div class="diary-event"><button class="diary-check" aria-label="${a.done?'완료 취소':'완료 표시'}" aria-pressed="${a.done}" onclick="toggleDiarySchedule('${k}','${a.id}')">${a.done?'☑':'☐'}</button><button class="diary-event-text ${a.done?'done':''}" onclick="editJournal('${k}','schedule','${a.id}')"><b>${a.time||'시간 미정'}</b><span>${esc(a.text)}</span></button></div>`).join('')}
 function filterDiaryHistory(value){const q=value.trim().toLocaleLowerCase();document.querySelectorAll('.diary-history-item').forEach(e=>e.hidden=!e.textContent.toLocaleLowerCase().includes(q))}
-function diary(){const t=diaryType(),d=diaryDraft(),[y,m,day]=currentDate.split('-').map(Number),keys=[...new Set([...Object.keys(journal),...Object.keys(diaryExtras.daily),...Object.keys(diaryExtras.schedule).filter(k=>diaryList(k).length)])].sort().reverse();const history=keys.map(k=>`<div class="record diary-history-item"><b>${esc(k)}</b>${journal[k]?`<button class="diary-history-link diary-gratitude" onclick="editJournal('${esc(k)}','gratitude')">🙏 감사일기<span>${esc(journal[k])}</span></button>`:''}${diaryExtras.daily[k]?`<button class="diary-history-link diary-daily" onclick="editJournal('${esc(k)}','daily')">✍️ 일상 기록<span>${esc(diaryExtras.daily[k])}</span></button>`:''}${diaryScheduleRows(k)}</div>`).join('');return head('다이어리')+`<section class="panel journal-calendar"><h2>📅 나의 캘린더</h2>${journalCalendar()}<p class="hint">음력 2020~2050년 · 공휴일 2026~2050년 (임시공휴일 등은 추가 반영 필요)</p></section><div class="diary-selected-date">${y}년 ${m}월 ${day}일 ${['일','월','화','수','목','금','토'][new Date(y,m-1,day).getDay()]}요일</div><div class="diary-tabs" role="group" aria-label="기록 종류">${DIARY_TYPES.map(([id,label,e])=>`<button class="diary-${id} ${diaryTab===id?'sel':''}" aria-pressed="${diaryTab===id}" onclick="diarySwitch('${id}')"><span>${e}</span>${label}</button>`).join('')}</div><section class="panel journal-editor diary-${diaryTab}"><h2 class="diary-section-title">${t[2]} ${t[3]}</h2>${diaryTab==='schedule'?`<div class="diary-today-events">${diaryScheduleRows(currentDate)||'<p class="hint">등록한 일정이 없습니다.</p>'}</div>${diaryEditing?'<button class="secondary" onclick="diarySwitch(\'schedule\')">+ 새 일정</button>':''}<label for="schedule-time">시간 (선택)</label><input id="schedule-time" type="time" value="${esc(d.time)}" oninput="captureDiaryDraft()">`:''}<label for="entry">${diaryTab==='schedule'?'일정 내용':t[1]}</label><textarea id="entry" oninput="captureDiaryDraft()" placeholder="${t[4]}">${esc(d.text)}</textarea>${journalEmojiPicker()}<div class="actions">${btn(diaryTab==='schedule'?(diaryEditing?'일정 수정 저장':'일정 추가'):'기록 저장','saveJournal()')}${(diaryTab==='gratitude'&&journal[currentDate]||diaryTab==='daily'&&diaryExtras.daily[currentDate]||diaryTab==='schedule'&&diaryEditing)?btn('삭제','deleteJournal()','danger'):''}</div><p class="hint">개인 기록은 이 기기에만 저장됩니다. 더보기에서 백업할 수 있습니다.</p></section><section class="panel journal-history"><h2>📚 지난 기록 및 일정</h2><label for="diary-search">검색</label><input id="diary-search" type="search" placeholder="날짜 또는 내용 검색" oninput="filterDiaryHistory(this.value)">${history||'<p class="hint">저장한 기록이 이곳에 모입니다.</p>'}</section>`}
+function diary(){const t=diaryType(),d=diaryDraft(),[y,m,day]=currentDate.split('-').map(Number),keys=[...new Set([...Object.keys(journal),...Object.keys(diaryExtras.daily),...Object.keys(diaryExtras.schedule).filter(k=>diaryList(k).length)])].sort().reverse();const history=keys.map(k=>`<div class="record diary-history-item"><b>${esc(k)}</b>${journal[k]?`<button class="diary-history-link diary-gratitude" onclick="editJournal('${esc(k)}','gratitude')">🙏 감사일기<span>${esc(journal[k])}</span></button>`:''}${diaryExtras.daily[k]?`<button class="diary-history-link diary-daily" onclick="editJournal('${esc(k)}','daily')">✍️ 일상 기록<span>${esc(diaryExtras.daily[k])}</span></button>`:''}${diaryScheduleRows(k)}</div>`).join('');return head('다이어리')+`<section class="panel journal-calendar"><h2>📅 나의 캘린더</h2><div id="journal-calendar-body">${journalCalendar()}</div></section><div class="diary-selected-date">${y}년 ${m}월 ${day}일 ${['일','월','화','수','목','금','토'][new Date(y,m-1,day).getDay()]}요일</div><div class="diary-tabs" role="group" aria-label="기록 종류">${DIARY_TYPES.map(([id,label,e])=>`<button class="diary-${id} ${diaryTab===id?'sel':''}" aria-pressed="${diaryTab===id}" onclick="diarySwitch('${id}')"><span>${e}</span>${label}</button>`).join('')}</div><section class="panel journal-editor diary-${diaryTab}"><h2 class="diary-section-title">${t[2]} ${t[3]}</h2>${diaryTab==='schedule'?`<div class="diary-today-events">${diaryScheduleRows(currentDate)||'<p class="hint">등록한 일정이 없습니다.</p>'}</div>${diaryEditing?'<button class="secondary" onclick="diarySwitch(\'schedule\')">+ 새 일정</button>':''}<label for="schedule-time">시간 (선택)</label><input id="schedule-time" type="time" value="${esc(d.time)}" oninput="captureDiaryDraft()">`:''}<label for="entry">${diaryTab==='schedule'?'일정 내용':t[1]}</label><textarea id="entry" oninput="captureDiaryDraft()" placeholder="${t[4]}">${esc(d.text)}</textarea>${journalEmojiPicker()}<div class="actions">${btn(diaryTab==='schedule'?(diaryEditing?'일정 수정 저장':'일정 추가'):'기록 저장','saveJournal()')}${(diaryTab==='gratitude'&&journal[currentDate]||diaryTab==='daily'&&diaryExtras.daily[currentDate]||diaryTab==='schedule'&&diaryEditing)?btn('삭제','deleteJournal()','danger'):''}</div><p class="hint">개인 기록은 이 기기에만 저장됩니다. 더보기에서 백업할 수 있습니다.</p></section><section class="panel journal-history"><h2>📚 지난 기록 및 일정</h2><label for="diary-search">검색</label><input id="diary-search" type="search" placeholder="날짜 또는 내용 검색" oninput="filterDiaryHistory(this.value)">${history||'<p class="hint">저장한 기록이 이곳에 모입니다.</p>'}</section>`}
 const CARD_APP_URL='https://elianworship.github.io/';
 const CARD_PHOTOS=[
- ['산과 노을','https://upload.wikimedia.org/wikipedia/commons/b/bd/Mountain_Lake_Sunset.jpg','https://commons.wikimedia.org/wiki/File:Mountain_Lake_Sunset.jpg','420 Photography'],
- ['햇살 비치는 산림','https://upload.wikimedia.org/wikipedia/commons/c/c6/Sunset_over_the_mountain_forest_%28Unsplash%29.jpg','https://commons.wikimedia.org/wiki/File:Sunset_over_the_mountain_forest_(Unsplash).jpg','Ryan McMahon'],
- ['바다와 석양','https://upload.wikimedia.org/wikipedia/commons/5/53/Sunset_reflected_in_the_sea%27s_waves_%28Unsplash%29.jpg','https://commons.wikimedia.org/wiki/File:Sunset_reflected_in_the_sea%27s_waves_(Unsplash).jpg','Austin Neill'],
- ['숲속 산책길','https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Forest_path_at_sunset_%28Unsplash%29.jpg/1280px-Forest_path_at_sunset_%28Unsplash%29.jpg','https://commons.wikimedia.org/wiki/File:Forest_path_at_sunset_(Unsplash).jpg','Sergei Akulich'],
- ['꽃이 피는 들판','https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Field_of_Flowers_%28Unsplash%29.jpg/1280px-Field_of_Flowers_%28Unsplash%29.jpg','https://commons.wikimedia.org/wiki/File:Field_of_Flowers_(Unsplash).jpg','Polychrome Creative'],
- ['푸른 숲길','https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Forest_path_in_Scotland_%28Unsplash%29.jpg/1280px-Forest_path_in_Scotland_%28Unsplash%29.jpg','https://commons.wikimedia.org/wiki/File:Forest_path_in_Scotland_(Unsplash).jpg','Alex Holyoake'],
- ['산과 호수','https://upload.wikimedia.org/wikipedia/commons/5/5c/Landscape-mountains-nature-lake_%2824326735085%29.jpg','https://commons.wikimedia.org/wiki/File:Landscape-mountains-nature-lake_(24326735085).jpg','Pixel.la'],
- ['고요한 숲과 호수','https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Landscape-nature-forest-lake_%2824300004076%29.jpg/1280px-Landscape-nature-forest-lake_%2824300004076%29.jpg','https://commons.wikimedia.org/wiki/File:Landscape-nature-forest-lake_(24300004076).jpg','Pixel.la']
+ [
+  "산과 노을",
+  "https://upload.wikimedia.org/wikipedia/commons/b/bd/Mountain_Lake_Sunset.jpg",
+  "https://commons.wikimedia.org/wiki/File:Mountain_Lake_Sunset.jpg",
+  "420 Photography"
+ ],
+ [
+  "햇살 비치는 산림",
+  "https://upload.wikimedia.org/wikipedia/commons/c/c6/Sunset_over_the_mountain_forest_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Sunset_over_the_mountain_forest_(Unsplash).jpg",
+  "Ryan McMahon"
+ ],
+ [
+  "바다와 석양",
+  "https://upload.wikimedia.org/wikipedia/commons/5/53/Sunset_reflected_in_the_sea%27s_waves_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Sunset_reflected_in_the_sea%27s_waves_(Unsplash).jpg",
+  "Austin Neill"
+ ],
+ [
+  "숲속 산책길",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Forest_path_at_sunset_%28Unsplash%29.jpg/1280px-Forest_path_at_sunset_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Forest_path_at_sunset_(Unsplash).jpg",
+  "Sergei Akulich"
+ ],
+ [
+  "꽃이 피는 들판",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Field_of_Flowers_%28Unsplash%29.jpg/1280px-Field_of_Flowers_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Field_of_Flowers_(Unsplash).jpg",
+  "Polychrome Creative"
+ ],
+ [
+  "푸른 숲길",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Forest_path_in_Scotland_%28Unsplash%29.jpg/1280px-Forest_path_in_Scotland_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Forest_path_in_Scotland_(Unsplash).jpg",
+  "Alex Holyoake"
+ ],
+ [
+  "산과 호수",
+  "https://upload.wikimedia.org/wikipedia/commons/5/5c/Landscape-mountains-nature-lake_%2824326735085%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Landscape-mountains-nature-lake_(24326735085).jpg",
+  "Pixel.la"
+ ],
+ [
+  "고요한 숲과 호수",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Landscape-nature-forest-lake_%2824300004076%29.jpg/1280px-Landscape-nature-forest-lake_%2824300004076%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Landscape-nature-forest-lake_(24300004076).jpg",
+  "Pixel.la"
+ ],
+ [
+  "고요한 산속 호수",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Still_waters_by_the_mountains_%28Unsplash%29.jpg/1280px-Still_waters_by_the_mountains_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Still_waters_by_the_mountains_%28Unsplash%29.jpg",
+  "Paul Summers"
+ ],
+ [
+  "노을 물든 숲",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/The_forest_at_sunset_%28Unsplash%29.jpg/1280px-The_forest_at_sunset_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:The_forest_at_sunset_%28Unsplash%29.jpg",
+  "Jorge Illich-Gejo"
+ ],
+ [
+  "눈 덮인 산과 푸른 호수",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Mountains_by_the_lake_%28Unsplash%29.jpg/1280px-Mountains_by_the_lake_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Mountains_by_the_lake_%28Unsplash%29.jpg",
+  "Georgia Dixon"
+ ],
+ [
+  "저녁 호수의 반영",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Silhouette_Reflections_%28Unsplash%29.jpg/1280px-Silhouette_Reflections_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Silhouette_Reflections_%28Unsplash%29.jpg",
+  "Niklas Siemens"
+ ],
+ [
+  "설산과 숲",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Snowy_mountains_and_a_forest_%28Unsplash%29.jpg/1280px-Snowy_mountains_and_a_forest_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Snowy_mountains_and_a_forest_%28Unsplash%29.jpg",
+  "Logan Troxell"
+ ],
+ [
+  "열대 호수의 석양",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Sunset_over_tropical_lake_%28Unsplash%29.jpg/1280px-Sunset_over_tropical_lake_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Sunset_over_tropical_lake_%28Unsplash%29.jpg",
+  "Ridho A Ibrahim"
+ ],
+ [
+  "황혼의 호수",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Twilight_lake_sunset._%28Unsplash%29.jpg/1280px-Twilight_lake_sunset._%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Twilight_lake_sunset._%28Unsplash%29.jpg",
+  "Joseph Barrientos"
+ ],
+ [
+  "산과 가을 호수",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Mountain_lake_%28Unsplash%29.jpg/1280px-Mountain_lake_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Mountain_lake_%28Unsplash%29.jpg",
+  "Aleksandra Boguslawska"
+ ],
+ [
+  "산 위로 떠오르는 해",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Mountain_sunrise_%28Unsplash%29.jpg/1280px-Mountain_sunrise_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Mountain_sunrise_%28Unsplash%29.jpg",
+  "Alice Donovan Rouse"
+ ],
+ [
+  "황금빛 풀밭",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Sunset_behind_golden_grass_%28Unsplash%29.jpg/1280px-Sunset_behind_golden_grass_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Sunset_behind_golden_grass_%28Unsplash%29.jpg",
+  "Rose Erkul"
+ ],
+ [
+  "숲속으로 비치는 노을",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Awesome_sunset_in_the_forest_%28Unsplash%29.jpg/1280px-Awesome_sunset_in_the_forest_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Awesome_sunset_in_the_forest_%28Unsplash%29.jpg",
+  "Tobias Hüske"
+ ],
+ [
+  "양귀비와 야생화",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Good_morning_Flowers_%28Unsplash%29.jpg/1280px-Good_morning_Flowers_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Good_morning_Flowers_%28Unsplash%29.jpg",
+  "Mehmet Kürşat Değer"
+ ],
+ [
+  "새벽의 꽃 들판",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Sunrise_meadow_%28Unsplash%29.jpg/1280px-Sunrise_meadow_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Sunrise_meadow_%28Unsplash%29.jpg",
+  "Quinsey Sablan"
+ ],
+ [
+  "하얀 데이지 꽃밭",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/White_flower_field_%28Unsplash%29.jpg/1280px-White_flower_field_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:White_flower_field_%28Unsplash%29.jpg",
+  "Alexandru Tudorache"
+ ],
+ [
+  "해변의 석양",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/San_Lorenzo_sunset_reflected_in_the_sea_%28Unsplash%29.jpg/1280px-San_Lorenzo_sunset_reflected_in_the_sea_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:San_Lorenzo_sunset_reflected_in_the_sea_%28Unsplash%29.jpg",
+  "Camille Minouflet"
+ ],
+ [
+  "저녁빛 나무와 호수",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Sunset_Lake_Nature.jpg/1280px-Sunset_Lake_Nature.jpg",
+  "https://commons.wikimedia.org/wiki/File:Sunset_Lake_Nature.jpg",
+  "Tejas0012"
+ ],
+ [
+  "초원의 작은 꽃",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Sunrise_over_a_meadow_%28Unsplash%29.jpg/1280px-Sunrise_over_a_meadow_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Sunrise_over_a_meadow_%28Unsplash%29.jpg",
+  "Jakub Kriz"
+ ],
+ [
+  "초록 잔디의 하얀 꽃",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Ashley_Rowe_2015-01-14_%28Unsplash%29.jpg/1280px-Ashley_Rowe_2015-01-14_%28Unsplash%29.jpg",
+  "https://commons.wikimedia.org/wiki/File:Ashley_Rowe_2015-01-14_%28Unsplash%29.jpg",
+  "Ashley Rowe"
+ ]
 ];
 const cardId=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 function cleanScriptureCards(raw){if(!Array.isArray(raw))return [];const ids=new Set();return raw.filter(x=>x&&typeof x.id==='string'&&/^[\w-]{1,100}$/.test(x.id)&&!ids.has(x.id)&&(ids.add(x.id),true)&&validReadDate(x.date)&&typeof x.message==='string'&&x.message.trim()&&Number.isInteger(x.bg)&&x.bg>=0&&x.bg<CARD_PHOTOS.length).map(x=>({id:x.id,date:x.date,ref:String(x.ref||'').slice(0,100),title:String(x.title||'').slice(0,100),message:x.message.slice(0,400),note:String(x.note||'').slice(0,5000),bg:x.bg,fav:!!x.fav}));}
 let scriptureCards=cleanScriptureCards(load('scripture-cards',[])),cardDraft=null,cardFilter='',cardFavOnly=false,cardGeneration=0,cardPreviewTimer=null,cardReadyFile=null;
 const cardPhotoCache=new Map();
-function nextCardBackground(previous){const choices=CARD_PHOTOS.map((_,i)=>i).filter(i=>i!==previous);return choices[Math.floor(Math.random()*choices.length)]}
+let cardPhotoBag=[];
+function nextCardBackground(previous){if(!cardPhotoBag.length){cardPhotoBag=CARD_PHOTOS.map((_,i)=>i);for(let i=cardPhotoBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cardPhotoBag[i],cardPhotoBag[j]]=[cardPhotoBag[j],cardPhotoBag[i]];}}if(cardPhotoBag.length===1&&cardPhotoBag[0]===previous){cardPhotoBag=[];return nextCardBackground(previous)}if(cardPhotoBag.at(-1)===previous){const i=cardPhotoBag.findIndex(v=>v!==previous);[cardPhotoBag[i],cardPhotoBag[cardPhotoBag.length-1]]=[cardPhotoBag[cardPhotoBag.length-1],cardPhotoBag[i]];}return cardPhotoBag.pop()}
 function blankScriptureCard(previous=readCardBackgroundPref()){const bg=nextCardBackground(previous);cardBackgroundPref(bg);return {id:'',date:dateKey(),ref:'',title:'',message:'',note:'',bg,fav:false}}
 function currentScriptureCard(){if(!cardDraft)cardDraft=blankScriptureCard();return cardDraft}
 function captureCardDraft(){if(page!=='card'||!document.getElementById('sc-message'))return;const x=currentScriptureCard();for(const k of ['date','ref','title','message','note'])x[k]=document.getElementById('sc-'+k).value;}
@@ -522,10 +692,11 @@ async function deleteScriptureCard(id){if(!confirm('선택한 말씀 카드를 �
 function cardSearch(v){cardFilter=v;const list=document.getElementById('sc-library');if(list)list.innerHTML=scriptureLibraryHTML()}
 function cardFavorites(v){captureCardDraft();cardFavOnly=v;render()}
 function scriptureLibraryHTML(){const q=cardFilter.trim().toLowerCase();const rows=scriptureCards.filter(v=>(!cardFavOnly||v.fav)&&[v.date,v.ref,v.title,v.message,v.note].some(s=>s.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));return rows.length?rows.map(v=>`<article class="sc-saved"><div class="row space"><small>${esc(v.date)} · ${esc(v.ref||'말씀 기록')}</small><button class="sc-star" onclick="favoriteScriptureCard('${v.id}')" aria-label="${v.fav?'즐겨찾기 해제':'즐겨찾기 추가'}">${v.fav?'★':'☆'}</button></div>${v.title?`<strong>${esc(v.title)}</strong>`:''}<p>${esc(v.message)}</p><div class="actions">${btn('열기 · 수정',`editScriptureCard('${v.id}')`,'secondary')}${btn('삭제',`deleteScriptureCard('${v.id}')`,'danger')}</div></article>`).join(''):'<p class="hint">표시할 말씀 카드가 없습니다.</p>'}
-function card(){const x=currentScriptureCard();const photo=CARD_PHOTOS[x.bg];return head('나의 말씀 카드')+`<section class="panel sc-panel" id="sc-editor"><div class="row space"><h2>${x.id?'말씀 카드 수정':'새 말씀 카드'}</h2><button class="secondary" onclick="newScriptureCard()">＋ 새 카드</button></div><label for="sc-date">기록 날짜</label><input type="date" id="sc-date" value="${esc(x.date)}" oninput="cardInput()"><label for="sc-ref">성경 구절</label><input id="sc-ref" maxlength="100" value="${esc(x.ref)}" placeholder="예: 시편 23편 1절" oninput="cardInput()"><label for="sc-title">설교 제목 (개인 보관용)</label><input id="sc-title" maxlength="100" value="${esc(x.title)}" placeholder="선택 사항" oninput="cardInput()"><label for="sc-message">카드에 넣을 말씀 · 묵상</label><textarea id="sc-message" maxlength="400" rows="4" oninput="cardInput()" placeholder="마음에 새기고 싶은 말씀을 입력하세요.">${esc(x.message)}</textarea><p class="hint" id="sc-count">${x.message.length}/400자 · 이미지에는 말씀과 구절만 표시합니다.</p><label for="sc-note">나의 묵상 · 설교 메모 (비공개)</label><textarea id="sc-note" maxlength="5000" rows="4" oninput="cardInput()" placeholder="개인적으로 간직할 내용을 기록하세요.">${esc(x.note)}</textarea></section><section class="panel sc-panel"><div class="sc-banner"><h2>은혜와 사랑이 넘치는 말씀 카드</h2><p>새 카드를 만들 때마다 다른 배경을 선택합니다.</p></div><div class="sc-canvas-wrap"><canvas id="sc-canvas" width="1080" height="1350" aria-label="말씀 카드 미리보기"></canvas></div><div class="row space sc-photo-row"><span id="sc-photo-name">${esc(photo[0])}</span><button class="secondary" onclick="changeScriptureBackground()">↻ 배경 바꾸기</button></div><p id="sc-status" class="hint" role="status">자연 사진 불러오는 중…</p><div class="actions"><button class="primary" onclick="saveScriptureCard()">말씀 카드 저장</button><button class="secondary" id="sc-download" onclick="saveCard()" disabled>이미지 저장</button><button class="secondary" id="sc-share" onclick="shareCard()" disabled>공유하기</button><button class="secondary" onclick="copyCardAppLink()">앱 주소 복사</button></div><p class="hint">이미지와 함께 앱 링크를 공유할 수 있습니다. 공유 앱에 따라 링크가 빠질 수 있으므로 별도로 복사할 수도 있습니다. 공유 전 성경 역본 및 설교 저작권을 확인하세요.</p><details><summary class="hint">자연 사진 출처</summary><p class="hint"><a href="${esc(photo[2])}" target="_blank" rel="noopener noreferrer">${esc(photo[3])} · Wikimedia Commons (CC0)</a></p></details></section><section class="panel sc-panel"><h2>나의 말씀 보관함 (${scriptureCards.length})</h2><input id="sc-search" placeholder="날짜·성경 구절·설교 제목·내용 검색" value="${esc(cardFilter)}" oninput="cardSearch(this.value)"><div class="actions"><button class="${cardFavOnly?'secondary':'primary'}" onclick="cardFavorites(false)">전체</button><button class="${cardFavOnly?'primary':'secondary'}" onclick="cardFavorites(true)">★ 즐겨찾기</button></div><div id="sc-library">${scriptureLibraryHTML()}</div><p class="hint">말씀과 개인 메모는 이 기기에만 저장됩니다. 더보기에서 백업할 수 있습니다.</p></section>`}
-function cardInput(){++cardGeneration;captureCardDraft();const x=currentScriptureCard(),n=document.getElementById('sc-count');if(n)n.textContent=x.message.length+'/400자 · 이미지에는 말씀과 구절만 표시합니다.';cardReadyFile=null;document.getElementById('sc-download').disabled=true;document.getElementById('sc-share').disabled=true;clearTimeout(cardPreviewTimer);cardPreviewTimer=setTimeout(drawScripturePreview,180);}
+function card(){const x=currentScriptureCard();const photo=CARD_PHOTOS[x.bg];return head('나의 말씀 카드')+`<section class="panel sc-panel" id="sc-editor"><div class="row space"><h2>${x.id?'말씀 카드 수정':'새 말씀 카드'}</h2><button class="secondary" onclick="newScriptureCard()">＋ 새 카드</button></div><label for="sc-date">기록 날짜</label><input type="date" id="sc-date" value="${esc(x.date)}" oninput="cardInput()"><label for="sc-ref">성경 구절</label><input id="sc-ref" maxlength="100" value="${esc(x.ref)}" placeholder="예: 시편 23편 1절" oninput="cardInput()"><label for="sc-title">설교 제목 (개인 보관용)</label><input id="sc-title" maxlength="100" value="${esc(x.title)}" placeholder="선택 사항" oninput="cardInput()"><label for="sc-message">카드에 넣을 말씀 · 묵상</label><textarea id="sc-message" maxlength="400" rows="4" oninput="cardInput()" placeholder="마음에 새기고 싶은 말씀을 입력하세요.">${esc(x.message)}</textarea><p class="hint" id="sc-count">${x.message.length}/400자 · 이미지에는 말씀·구절과 앱 이름을 표시합니다.</p><label for="sc-note">나의 묵상 · 설교 메모 (비공개)</label><textarea id="sc-note" maxlength="5000" rows="4" oninput="cardInput()" placeholder="개인적으로 간직할 내용을 기록하세요.">${esc(x.note)}</textarea></section><section class="panel sc-panel"><div class="sc-banner"><h2>은혜와 사랑이 넘치는 말씀 카드</h2><p>무료 자연 사진 ${CARD_PHOTOS.length}종 · 새 카드마다 랜덤 배경을 선택합니다.</p></div><div class="sc-canvas-wrap"><canvas id="sc-canvas" width="1080" height="1350" aria-label="말씀 카드 미리보기"></canvas></div><div class="row space sc-photo-row"><span id="sc-photo-name">${esc(photo[0])}</span><button class="secondary" onclick="changeScriptureBackground()">↻ 배경 바꾸기</button></div><p id="sc-status" class="hint" role="status">자연 사진 불러오는 중…</p><div class="actions"><button class="primary" onclick="saveScriptureCard()">말씀 카드 저장</button><button class="secondary" id="sc-download" onclick="saveCard()" disabled>이미지 저장</button><button class="secondary" id="sc-share" onclick="shareCard()" disabled>공유하기</button><button class="secondary" onclick="copyCardAppLink()">앱 주소 복사</button></div><p class="hint">이미지와 함께 앱 링크를 공유할 수 있습니다. 공유 앱에 따라 링크가 빠질 수 있으므로 별도로 복사할 수도 있습니다. 공유 전 성경 역본 및 설교 저작권을 확인하세요.</p><details><summary class="hint">자연 사진 출처</summary><p class="hint"><a href="${esc(photo[2])}" target="_blank" rel="noopener noreferrer">${esc(photo[3])} · Wikimedia Commons (CC0)</a></p></details></section><section class="panel sc-panel"><h2>나의 말씀 보관함 (${scriptureCards.length})</h2><input id="sc-search" placeholder="날짜·성경 구절·설교 제목·내용 검색" value="${esc(cardFilter)}" oninput="cardSearch(this.value)"><div class="actions"><button class="${cardFavOnly?'secondary':'primary'}" onclick="cardFavorites(false)">전체</button><button class="${cardFavOnly?'primary':'secondary'}" onclick="cardFavorites(true)">★ 즐겨찾기</button></div><div id="sc-library">${scriptureLibraryHTML()}</div><p class="hint">말씀과 개인 메모는 이 기기에만 저장됩니다. 더보기에서 백업할 수 있습니다.</p></section>`}
+function cardInput(){++cardGeneration;captureCardDraft();const x=currentScriptureCard(),n=document.getElementById('sc-count');if(n)n.textContent=x.message.length+'/400자 · 이미지에는 말씀·구절과 앱 이름을 표시합니다.';cardReadyFile=null;document.getElementById('sc-download').disabled=true;document.getElementById('sc-share').disabled=true;clearTimeout(cardPreviewTimer);cardPreviewTimer=setTimeout(drawScripturePreview,180);}
 function decodeCardImage(src,cors=false){return new Promise((resolve,reject)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';let t=setTimeout(()=>{i.src='';reject(Error('timeout'))},12000);i.onload=()=>{clearTimeout(t);resolve(i)};i.onerror=()=>{clearTimeout(t);reject(Error('image'))};i.src=src;});}
-async function loadScripturePhoto(bg){if(cardPhotoCache.has(bg))return cardPhotoCache.get(bg);const url=CARD_PHOTOS[bg][1];const task=(async()=>{try{if('caches' in window){const cache=await caches.open('elian-scripture-photos-v1');let response=await cache.match(url);if(response){const obj=URL.createObjectURL(await response.blob());try{return await decodeCardImage(obj)}finally{URL.revokeObjectURL(obj)}}const response2=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(14000)});if(!response2.ok)throw Error('photo');const blob=await response2.blob();const obj=URL.createObjectURL(blob);try{const im=await decodeCardImage(obj);try{await cache.put(url,new Response(blob,{headers:{'Content-Type':blob.type}}))}catch{}return im}finally{URL.revokeObjectURL(obj)}}}catch{}return await decodeCardImage(url,true)})();cardPhotoCache.set(bg,task);try{return await task}catch(e){cardPhotoCache.delete(bg);throw e}}
+async function loadScripturePhoto(bg){if(cardPhotoCache.has(bg))return cardPhotoCache.get(bg);const url=CARD_PHOTOS[bg][1];const original=url.includes('/commons/thumb/')?url.replace('/commons/thumb/','/commons/').replace(/\/1280px-[^/]+$/,''):url;
+const task=(async()=>{let cache;try{if('caches' in window)cache=await caches.open('elian-scripture-photos-v1');}catch{}for(const src of [...new Set([url,original])]){try{let response=cache&&await cache.match(src);if(!response){response=await fetch(src,{mode:'cors',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('photo');}const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('photo type');const obj=URL.createObjectURL(blob);try{const im=await decodeCardImage(obj);if(cache){try{await cache.put(src,new Response(blob,{headers:{'Content-Type':blob.type}}));const ks=await cache.keys();for(const k of ks.slice(0,Math.max(0,ks.length-12)))await cache.delete(k);}catch{}}return im;}finally{URL.revokeObjectURL(obj)}}catch{} }throw Error('photo unavailable')})();cardPhotoCache.set(bg,task);while(cardPhotoCache.size>4)cardPhotoCache.delete(cardPhotoCache.keys().next().value);try{return await task}catch(e){if(cardPhotoCache.get(bg)===task)cardPhotoCache.delete(bg);throw e}}
 function wrapScriptureText(ctx,text,width){const lines=[];for(const paragraph of String(text).split('\n')){let line='';for(const ch of Array.from(paragraph)){if(line&&ctx.measureText(line+ch).width>width){lines.push(line.trimEnd());line=ch===' '?'':ch}else line+=ch;}lines.push(line.trimEnd());}return lines;}
 function roundedCardRect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);}
 function paintScriptureCard(canvas,x,photo){
@@ -543,8 +714,9 @@ if(total>880){text=text.replace(/\s+/g,' ');fs=62;measure();while(total>880&&fs>
 let y=610-total/2+lh/2;ctx.fillStyle='#ffffff';ctx.shadowColor='#102024';ctx.shadowBlur=8;for(const line of lines){ctx.fillText(line,w/2,y);y+=lh}ctx.shadowBlur=0;
 ctx.fillStyle='#f8e2aa';ctx.font=`500 32px ${family}`;const refY=y-lh/2+gap+refLH/2;refLines.forEach((line,i)=>ctx.fillText(line,w/2,refY+i*refLH));
 // Small, centered two-line brand footer; no raster logo or top slogan.
-ctx.fillStyle='#fff2cf';ctx.font=`600 32px ${family}`;ctx.fillText('✝  엘리안 워십  ·  Elian Worship',w/2,h-130,900);
-ctx.fillStyle='#ffffff';ctx.font=`400 23px ${family}`;ctx.fillText('말씀과 찬양으로 하나님과 함께  ·  elianworship.github.io',w/2,h-84,900);
+ctx.fillStyle='#fff2cf';ctx.font=`600 32px ${family}`;ctx.fillText('✝  엘리안 워십  ·  Elian Worship',w/2,h-150,900);
+ctx.fillStyle='#ffffff';ctx.font=`400 23px ${family}`;ctx.fillText('말씀과 찬양으로 하나님과 함께  ·  elianworship.github.io',w/2,h-105,900);
+
 }
 function cardAfterRender(){if(page!=='card')return;clearTimeout(cardPreviewTimer);cardReadyFile=null;drawScripturePreview()}
 async function drawScripturePreview(){if(page!=='card')return;const canvas=document.getElementById('sc-canvas');if(!canvas)return;const generation=++cardGeneration,x={...currentScriptureCard()},status=document.getElementById('sc-status');cardReadyFile=null;document.getElementById('sc-download').disabled=true;document.getElementById('sc-share').disabled=true;status.textContent='자연 사진 불러오는 중…';if(generation!==cardGeneration||!canvas.isConnected)return;paintScriptureCard(canvas,x,null);try{const photo=await loadScripturePhoto(x.bg);if(generation!==cardGeneration||!canvas.isConnected)return;paintScriptureCard(canvas,x,photo);status.textContent='실사 자연 배경 · '+CARD_PHOTOS[x.bg][0];if(!x.message.trim())return;const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(!blob||generation!==cardGeneration||!canvas.isConnected)return;cardReadyFile=new File([blob],'엘리안워십-말씀카드.png',{type:'image/png'});document.getElementById('sc-download').disabled=false;document.getElementById('sc-share').disabled=false;}catch{if(generation!==cardGeneration||!canvas.isConnected)return;status.textContent='사진을 불러오지 못했습니다. 인터넷 연결을 확인하거나 배경 바꾸기를 눌러 주세요. 말씀 기록은 저장할 수 있습니다.';}}
@@ -568,7 +740,7 @@ const EW_INSTALL_SHARE_URL='https://elianworship.github.io/install.html';
 function ewShareStatus(message){const el=document.getElementById('ew-share-status');if(el)el.textContent=message;toast(message)}
 async function ewCopyInstall(){try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(EW_INSTALL_SHARE_URL);ewShareStatus('설치 주소를 복사했습니다. 카카오톡에 붙여 넣으세요.');}catch{const el=document.getElementById('ew-share-url');if(el){el.hidden=false;el.focus();el.select();}ewShareStatus('아래 주소를 길게 눌러 복사해 주세요.')}}
 async function ewShareInstall(){const data={title:'엘리안 워십 무료 앱',text:'말씀과 찬양으로 하나님과 함께하는 엘리안 워십을 소개합니다. 무료로 이용하실 수 있습니다.',url:EW_INSTALL_SHARE_URL};try{if(typeof navigator.share!=='function'||(typeof navigator.canShare==='function'&&!navigator.canShare(data))){await ewCopyInstall();return}await navigator.share(data);}catch(e){if(e?.name==='AbortError')return;await ewCopyInstall();}}
-function more(){return head('더보기')+panel(`<h2>홈 화면에 설치하기</h2><p><b>안드로이드</b> · Chrome에서 앱 주소를 열고 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가.</p><p><b>아이폰</b> · Safari에서 앱 주소를 열고 공유 → 홈 화면에 추가.</p>${btn('앱 설치하기','installApp()')}<p class="hint">설치는 HTTPS로 공개한 뒤 가능합니다. 이 페이지를 Safari 또는 Chrome에서 열어 설치하세요.</p>`)+panel(ewInstallSharePanel())+panel(ewFullscreenPanel())+panel(`<h2>알림함</h2><p class="hint">새 찬양과 개인 일정</p>${btn('알림함 열기',"go('alerts')")}`)+panel(`<h2>개인 기록 저장 및 백업</h2><p>장기 저장소(IndexedDB) 사용 중 · 이 기기에만 저장</p><p class="hint" id="ew-storage-status">저장 보호 상태 확인 중</p>${btn('기록 저장 보호 설정','ewPersistent()','secondary')}<p class="hint">기기를 바꾸거나 브라우저 데이터를 삭제하면 기록이 사라질 수 있으므로 백업 파일을 보관하세요. 감사일기, 일상 기록, 일정, 말씀 카드, 성경 통독 및 알림 설정도 포함됩니다.</p><div class="actions">${btn('백업 파일 저장','exportAll()')}${btn('백업 복원',"document.getElementById('restore').click()",'secondary')}</div><input id="restore" class="hidden" type="file" accept="application/json,.json" onchange="restoreAll(this)">`)+panel(ewAnalytics.panel())+panel(`<h2>이용 및 개인정보 보호 안내</h2><p class="hint">개인 기록의 보관, 선택적 이용 통계, 외부 서비스 및 저작권 안내를 확인하세요.</p><div class="actions">${link('개인정보처리방침','./privacy.html#privacy')}${link('이용 안내','./privacy.html#guide')}${link('저작권 안내','./privacy.html#copyright')}<a class="secondary" href="mailto:haigen@naver.com">운영자 문의 ↗</a></div><p class="hint">문의 이메일: haigen@naver.com</p>`)+panel(`<h2>엘리안 워십</h2><p>말씀과 찬양으로 하나님과 함께</p><div class="actions">${link('유튜브 공식 채널',CHANNEL)}${link('공식 성경 사이트',BIBLE)}${btn('찬양 분류 관리',"go('manage')",'secondary')}</div><p class="hint">버전 4.1 · 정식 공개 전 점검용 · 회원가입 없음 · 저작권 허가 전 개역개정 본문 미수록</p>`)}
+function more(){return head('더보기')+panel(`<h2>홈 화면에 설치하기</h2><p><b>안드로이드</b> · Chrome에서 앱 주소를 열고 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가.</p><p><b>아이폰</b> · Safari에서 앱 주소를 열고 공유 → 홈 화면에 추가.</p>${btn('앱 설치하기','installApp()')}<p class="hint">설치는 HTTPS로 공개한 뒤 가능합니다. 이 페이지를 Safari 또는 Chrome에서 열어 설치하세요.</p>`)+panel(ewInstallSharePanel())+panel(ewFullscreenPanel())+panel(`<h2>알림함</h2><p class="hint">새 찬양과 개인 일정</p>${btn('알림함 열기',"go('alerts')")}`)+panel(`<h2>개인 기록 저장 및 백업</h2><p>장기 저장소(IndexedDB) 사용 중 · 이 기기에만 저장</p><p class="hint" id="ew-storage-status">저장 보호 상태 확인 중</p>${btn('기록 저장 보호 설정','ewPersistent()','secondary')}<p class="hint">기기를 바꾸거나 브라우저 데이터를 삭제하면 기록이 사라질 수 있으므로 백업 파일을 보관하세요. 감사일기, 일상 기록, 일정, 말씀 카드, 성경 통독 및 알림 설정도 포함됩니다.</p><div class="actions">${btn('백업 파일 저장','exportAll()')}${btn('백업 복원',"document.getElementById('restore').click()",'secondary')}</div><input id="restore" class="hidden" type="file" accept="application/json,.json" onchange="restoreAll(this)">`)+panel(ewAnalytics.panel())+panel(`<h2>이용 및 개인정보 보호 안내</h2><p class="hint">개인 기록의 보관, 선택적 이용 통계, 외부 서비스 및 저작권 안내를 확인하세요.</p><div class="actions">${link('개인정보처리방침','./privacy.html#privacy')}${link('이용 안내','./privacy.html#guide')}${link('저작권 안내','./privacy.html#copyright')}<a class="secondary" href="mailto:haigen@naver.com">운영자 문의 ↗</a></div><p class="hint">문의 이메일: haigen@naver.com</p>`)+panel(`<h2>엘리안 워십</h2><p>말씀과 찬양으로 하나님과 함께</p><div class="actions">${link('유튜브 공식 채널',CHANNEL)}${link('공식 성경 사이트',BIBLE)}${btn('찬양 분류 관리',"go('manage')",'secondary')}</div><p class="hint">버전 4.2 · 정식 공개 전 점검용 · 회원가입 없음 · 저작권 허가 전 개역개정 본문 미수록</p>`)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});async function installApp(){if(installEvent){await installEvent.prompt();installEvent=null}else toast('브라우저 메뉴의 홈 화면에 추가를 이용해 주세요.')}function exportAll(){download(new Blob([JSON.stringify({version:1,checked:[...checked],faithStickers:cleanFaithStickers(faithStickers),readDates:cleanReadDates(readDates),journal,diaryExtras,scriptureCards,songs,last,alertPrefs,alertSeen,alertPraiseStart},null,2)],{type:'application/json'}),'elian-backup-'+dateKey()+'.json')}
 async function restoreAll(input){try{if(!input.files?.[0])return;let x=JSON.parse(await input.files[0].text());if(x.version!==1||!Array.isArray(x.checked)||!x.journal||typeof x.journal!=='object'||Array.isArray(x.journal)||!Array.isArray(x.songs))throw Error();let c=[...new Set(x.checked.filter(v=>{let [b,n]=String(v).split(':').map(Number);return Number.isInteger(b)&&Number.isInteger(n)&&BOOKS[b]&&n>=1&&n<=BOOKS[b].count}))],j=Object.fromEntries(Object.entries(x.journal).filter(([k,v])=>validReadDate(k)&&typeof v==='string')),songs2=x.songs.filter(v=>v&&typeof v.title==='string'&&/^[\w-]{11}$/.test(v.id)&&Array.isArray(v.themes)&&v.themes.every(t=>Number.isInteger(t)&&t>=0&&t<THEMES.length));const valid=new Set(c),fs=cleanFaithStickers(x.faithStickers,valid),rd=cleanReadDates(x.readDates,valid),extras=x.diaryExtras&&typeof x.diaryExtras==='object'?cleanDiaryExtras(x.diaryExtras):diaryExtras,cards=Array.isArray(x.scriptureCards)?cleanScriptureCards(x.scriptureCards):scriptureCards,l=x.last&&BOOKS[x.last.b]&&Number.isInteger(x.last.c)&&x.last.c>=1&&x.last.c<=BOOKS[x.last.b].count?{b:x.last.b,c:x.last.c}:last,prefs={...alertPrefs},seen=x.alertSeen&&typeof x.alertSeen==='object'&&!Array.isArray(x.alertSeen)?Object.fromEntries(Object.entries(x.alertSeen).filter(([k,v])=>/^(praise:|schedule:)/.test(k)&&Number.isFinite(v)&&v>=0)):alertSeen,ap=Number.isFinite(x.alertPraiseStart)&&x.alertPraiseStart>0?x.alertPraiseStart:alertPraiseStart;for(const k of Object.keys(prefs))if(typeof x.alertPrefs?.[k]==='boolean')prefs[k]=x.alertPrefs[k];if(!confirm('현재 기록을 백업 파일의 기록으로 교체할까요? 먼저 현재 기록을 백업하는 것을 권장합니다.'))return;if(!await storeBatch({checked:c,journal:j,songs:songs2,'faith-stickers':fs,'read-dates':rd,'diary-extras':extras,'scripture-cards':cards,last:l,'alert-prefs':prefs,'alert-seen':seen,'alert-praise-start':ap}))return;checked=valid;journal=j;songs=songs2;faithStickers=fs;readDates=rd;diaryExtras=extras;scriptureCards=cards;last=l;book=l.b;chapter=l.c;testament=book<39?0:1;alertPrefs=prefs;alertSeen=seen;alertPraiseStart=ap;diaryDrafts={};diaryEditing='';cardDraft=null;toast('백업을 복원했습니다.');render()}catch{toast('백업 파일을 확인해 주세요.')}finally{input.value=''}}
 async function ewPersistent(){if(!navigator.storage?.persist){toast('이 브라우저에서는 저장 보호 설정을 지원하지 않습니다.');return}try{const ok=await navigator.storage.persist();toast(ok?'기록 저장 보호가 적용되었습니다.':'브라우저에서 저장 보호를 허용하지 않았습니다. 정기적으로 백업해 주세요.');render()}catch{toast('저장 보호 설정을 확인할 수 없습니다.')}}
