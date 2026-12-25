@@ -1,0 +1,181 @@
+name: Elian Worship YouTube Sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Prepare website
+        run: |
+          mkdir -p _site
+          git archive HEAD | tar -x -C _site
+          rm -rf _site/.github
+
+      - name: Sync YouTube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          CHANNEL_ID: UCE24auk6JhcNMuiqvGL-FNA
+        run: |
+          python3 <<'PY'
+          import os
+          import json
+          from datetime import datetime, timezone
+          from urllib.request import urlopen
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError, URLError
+
+          key = os.environ["YOUTUBE_API_KEY"]
+          channel = os.environ["CHANNEL_ID"]
+
+          if not key:
+              raise SystemExit("Missing API key")
+
+          def api(endpoint, **params):
+              params["key"] = key
+              url = (
+                  "https://www.googleapis.com/youtube/v3/"
+                  + endpoint + "?" + urlencode(params)
+              )
+              try:
+                  with urlopen(url, timeout=30) as response:
+                      return json.load(response)
+              except HTTPError as error:
+                  raise SystemExit(
+                      f"YouTube API HTTP error: {error.code}"
+                  ) from None
+              except URLError:
+                  raise SystemExit("YouTube connection error") from None
+
+          def collect(endpoint, **params):
+              items = []
+              while True:
+                  data = api(endpoint, maxResults=50, **params)
+                  items.extend(data.get("items", []))
+                  token = data.get("nextPageToken")
+                  if not token:
+                      return items
+                  params["pageToken"] = token
+
+          info = api(
+              "channels",
+              part="contentDetails",
+              id=channel
+          )
+
+          if not info.get("items"):
+              raise SystemExit("Channel not found")
+
+          uploads = info["items"][0]["contentDetails"][
+              "relatedPlaylists"
+          ]["uploads"]
+
+          entries = collect(
+              "playlistItems",
+              part="contentDetails",
+              playlistId=uploads
+          )
+
+          ids = list(dict.fromkeys(
+              x["contentDetails"]["videoId"]
+              for x in entries
+          ))
+
+          videos = []
+
+          for i in range(0, len(ids), 50):
+              result = api(
+                  "videos",
+                  part="snippet,contentDetails,status",
+                  id=",".join(ids[i:i+50])
+              )
+
+              for item in result.get("items", []):
+                  s = item["snippet"]
+                  if item["status"]["privacyStatus"] != "public":
+                      continue
+
+                  thumbs = s.get("thumbnails", {})
+                  thumbnail = (
+                      thumbs.get("high")
+                      or thumbs.get("medium")
+                      or thumbs.get("default")
+                      or {}
+                  )
+
+                  videos.append({
+                      "id": item["id"],
+                      "title": s["title"],
+                      "thumbnail": thumbnail.get("url", ""),
+                      "publishedAt": s["publishedAt"],
+                      "duration": item["contentDetails"]["duration"],
+                      "embeddable": item["status"].get("embeddable", False)
+                  })
+
+          videos.sort(
+              key=lambda x: x["publishedAt"],
+              reverse=True
+          )
+
+          playlists = []
+
+          for item in collect(
+              "playlists",
+              part="snippet,contentDetails",
+              channelId=channel
+          ):
+              s = item["snippet"]
+              playlists.append({
+                  "id": item["id"],
+                  "title": s["title"],
+                  "count": item["contentDetails"]["itemCount"],
+                  "thumbnails": s.get("thumbnails", {})
+              })
+
+          result = {
+              "channelId": channel,
+              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "videos": videos,
+              "playlists": playlists
+          }
+
+          with open("_site/youtube.json", "w",
+                    encoding="utf-8") as f:
+              json.dump(result, f, ensure_ascii=False, indent=2)
+
+          print(f"Videos: {len(videos)}")
+          print(f"Playlists: {len(playlists)}")
+          PY
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
