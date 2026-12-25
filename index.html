@@ -25,6 +25,123 @@
 @media(max-width:350px){.bible-sticker{min-height:68px}.bible-sticker[aria-pressed=true] .seal{font-size:21px}}
 /* v1.4: persistent reading dates */
 .bible-sticker,.bible-sticker[aria-pressed=true]{min-height:91px;gap:3px;padding:6px 1px}.bible-sticker .read-date{display:block;font-size:10px;font-weight:600;line-height:1.2;letter-spacing:-.25px;color:#776a4d;font-variant-numeric:tabular-nums;white-space:nowrap;min-height:12px}.bible-sticker .read-date.unknown{color:#9d927e}.bible-sticker:not([aria-pressed=true]) .read-date{visibility:hidden}@media(max-width:350px){.bible-sticker,.bible-sticker[aria-pressed=true]{min-height:83px}.bible-sticker .read-date{font-size:9px;letter-spacing:-.4px}}
+
+/* V1.5 — differentiated Bible sections, readable text and controls */
+.page[data-page=bible]{--accent:#47753a;--accent2:#86a552;--soft:#f3f3e5;--wash:#f7f2e8;background:linear-gradient(160deg,#fffaf0,#f4f0e9)}
+.page[data-page=bible] .pagehead{background:linear-gradient(115deg,#fffaf0,#dcebc7);border-color:#cadbb0}
+.page[data-page=bible] .feature{background:linear-gradient(120deg,#fdfbf0,#e3eed4)}
+.page[data-page=bible] .feature .kicker{color:#436b34}
+.page[data-page=bible] .bible-summary{background:linear-gradient(140deg,#f6fbff,#dfedf9)!important;border-color:#c1d9ec!important}
+.page[data-page=bible] .bible-summary .bible-kicker{color:#2d668b}
+.page[data-page=bible] .bible-summary h2{color:#214e73}
+.page[data-page=bible] .bible-summary .stats{gap:6px;margin:12px 0}
+.page[data-page=bible] .bible-summary .stats>div{background:#ffffffc9;border:1px solid #c9ddec;border-radius:13px;padding:10px 2px}
+.page[data-page=bible] .bible-summary .stats>div:nth-child(1) b{color:#2c714e}
+.page[data-page=bible] .bible-summary .stats>div:nth-child(2) b{color:#9b5e19}
+.page[data-page=bible] .bible-summary .stats>div:nth-child(3) b{color:#275e9e}
+.page[data-page=bible] .bible-summary .stats small{color:#40536a;font-size:12px}
+.page[data-page=bible] .bible-summary .hint{color:#42546a}
+.page[data-page=bible] .bible-summary .journey-caption{color:#355c78}
+.page[data-page=bible] .bible-summary .journey-track .bar{background:#c5d7e4}
+.page[data-page=bible] .bible-split>div:first-child{background:#fff2d6;border-color:#e3c98e}
+.page[data-page=bible] .bible-split>div:first-child :is(b,small){color:#80551f}
+.page[data-page=bible] .bible-split>div:first-child .bar{background:#ead5aa}
+.page[data-page=bible] .bible-split>div:first-child .bar span{background:linear-gradient(90deg,#a66b23,#d7a34b)}
+.page[data-page=bible] .bible-split>div:last-child{background:#e3eefc;border-color:#b9d0ee}
+.page[data-page=bible] .bible-split>div:last-child :is(b,small){color:#315e92}
+.page[data-page=bible] .bible-split>div:last-child .bar{background:#c6d9f0}
+.page[data-page=bible] .bible-split>div:last-child .bar span{background:linear-gradient(90deg,#3c6baf,#73a2de)}
+.page[data-page=bible] .bible-bookselect{background:linear-gradient(145deg,#fdfbff,#eee6fa)!important;border-color:#d8c8ee!important}
+.page[data-page=bible] .bible-bookselect>.bible-kicker{color:#725197}
+.page[data-page=bible] .bible-bookselect>h2{color:#51366e}
+.page[data-page=bible] .bible-bookselect .tabs{gap:8px}
+.page[data-page=bible] .bible-bookselect .tabs button{border:1px solid transparent;font-size:13px;font-weight:800;min-height:43px}
+.page[data-page=bible] .bible-bookselect .tabs button:first-child{background:#ffedc4;color:#80521c;border-color:#dfc082}
+.page[data-page=bible] .bible-bookselect .tabs button:last-child{background:#deebfb;color:#325c91;border-color:#b0c9ea}
+.page[data-page=bible] .bible-bookselect .tabs button:first-child.sel{background:#99631f;color:#fff;border-color:#99631f}
+.page[data-page=bible] .bible-bookselect .tabs button:last-child.sel{background:#3868a2;color:#fff;border-color:#3868a2}
+.page[data-page=bible] .bible-track-filter label{color:#5d4778;font-weight:800}
+.page[data-page=bible] .bible-track-filter select{background:#fff;border-color:#c9b6e0;color:#382c48}
+.page[data-page=bible] .bible-track-book{background:#fffdfb;border:1px solid #e1d7ef;border-radius:15px;padding:10px 8px}
+.page[data-page=bible] .bible-track-book h2{color:#4c3668}
+.page[data-page=bible] .bible-track-book .hint,.page[data-page=bible] .bible-bookselect>.hint{color:#51465d}
+.page[data-page=bible] .daily-sticker-note{background:#fff2d8;border-color:#e6c88a;color:#73511f}
+.page[data-page=bible] .bible-track-legend{color:#51465d}
+.page[data-page=bible] .bible-sticker{background:#fffefd;border-color:#d8cce6;color:#4e3b64}
+.page[data-page=bible] .bible-sticker[aria-pressed=true]{background:linear-gradient(145deg,#fffcf3,#ffedbd);border-color:#c9a85c;color:#69471a}
+.page[data-page=bible] .bible-sticker .read-date{color:#735b37}
+.page[data-page=bible] .bible-sticker.is-current{outline-color:#7652a5}
+.page[data-page=bible] .bible-track-legend .selected i{border-color:#7652a5}
+.page[data-page=bible] .bible-track-legend .read i{background:#ffedbd;border-color:#c9a85c}
+.page[data-page=bible] .bible-track-gallery summary{color:#634487}
+.page[data-page=bible] .bible-selected{background:linear-gradient(140deg,#f5fbfa,#dcefeb)!important;border-color:#b9dcd5!important}
+.page[data-page=bible] .bible-selected .bible-kicker{color:#36746a}
+.page[data-page=bible] .bible-selected h2{color:#205a55}
+.page[data-page=bible] .bible-selected .bible-status{background:#e3eee6;color:#365c42}
+.page[data-page=bible] .bible-links a:first-child{background:linear-gradient(135deg,#e1f4ef,#c5e8dd);border-color:#a2cec1;color:#1f6259}
+.page[data-page=bible] .bible-links a:nth-child(2){background:linear-gradient(135deg,#fff0e8,#f8dcd6);border-color:#e7b9ad;color:#874a3a}
+.page[data-page=bible] .bible-links a:first-child small{color:#305e56}
+.page[data-page=bible] .bible-links a:nth-child(2) small{color:#78483e}
+.page[data-page=bible] .bible-track-source,.page[data-page=bible] .bible-selected .hint{color:#3e5e59}
+.page[data-page=bible] .bible-fallback{color:#225f55;text-decoration:underline}
+
+
+/* V1.6 — white-first Bible UI, selective pastel accents */
+.page[data-page=bible]{--accent:#316d45;--accent2:#316d45;--soft:#edf5e9;--wash:#fff;background:#fff}
+.page[data-page=bible] .pagehead{background:#edf5e8;border-color:#d4e5cb}
+.page[data-page=bible] .feature{background:#f0f6eb;border-color:#dce8d5;box-shadow:0 3px 10px #23482e0c}
+.page[data-page=bible] .feature h2,.page[data-page=bible] .pagehead h1{color:#173d31}
+.page[data-page=bible] .feature .copy p{color:#34483d}
+.page[data-page=bible] .feature .primary{background:#346d45;color:white;border-color:#346d45}
+.page[data-page=bible] .panel{box-shadow:0 3px 12px #16342b0b}
+.page[data-page=bible] .bible-summary,.page[data-page=bible] .bible-bookselect,.page[data-page=bible] .bible-selected{background:#fff!important;border-color:#dce3df!important}
+.page[data-page=bible] .bible-summary .bible-kicker{color:#32618a}
+.page[data-page=bible] .bible-summary h2{color:#173d5b}
+.page[data-page=bible] .bible-summary .stats>div{background:#fff;border-color:#e1e6e5}
+.page[data-page=bible] .bible-summary .stats>div:nth-child(1) b{color:#21613a}
+.page[data-page=bible] .bible-summary .stats>div:nth-child(2) b{color:#8b4e13}
+.page[data-page=bible] .bible-summary .stats>div:nth-child(3) b{color:#235b9a}
+.page[data-page=bible] .bible-summary .stats small{color:#3f4b49}
+.page[data-page=bible] .bible-summary .hint,.page[data-page=bible] .bible-summary .journey-caption{color:#41554a}
+.page[data-page=bible] .bible-summary .journey{background:#f1f6ed;border:1px solid #e1ebda;border-radius:13px;padding:10px 8px;margin-top:12px}
+.page[data-page=bible] .bible-summary .journey-track .bar{background:#d4dfcf}
+.page[data-page=bible] .journey-track .bar span{background:#4b8146}
+.page[data-page=bible] .bible-split>div:first-child{background:#fff7e7;border-color:#eedbb0}
+.page[data-page=bible] .bible-split>div:last-child{background:#edf4fd;border-color:#cbdcf2}
+.page[data-page=bible] .bible-split>div:first-child :is(b,small){color:#805018}
+.page[data-page=bible] .bible-split>div:last-child :is(b,small){color:#245789}
+.page[data-page=bible] .bible-bookselect>.bible-kicker{color:#63518a}
+.page[data-page=bible] .bible-bookselect>h2{color:#233b35}
+.page[data-page=bible] .bible-bookselect .tabs button:first-child{background:#fff5dd;border-color:#ead5a1;color:#805018}
+.page[data-page=bible] .bible-bookselect .tabs button:last-child{background:#edf4fd;border-color:#c4d9ef;color:#245789}
+.page[data-page=bible] .bible-bookselect .tabs button:first-child.sel{background:#895714;border-color:#895714;color:#fff}
+.page[data-page=bible] .bible-bookselect .tabs button:last-child.sel{background:#255f9f;border-color:#255f9f;color:#fff}
+.page[data-page=bible] .bible-track-filter label{color:#31483c}
+.page[data-page=bible] .bible-track-filter select{background:#fff;color:#243b32;border-color:#bccbc3}
+.page[data-page=bible] .bible-track-book{background:#f0f6ec;border-color:#dce9d5}
+.page[data-page=bible] .bible-track-book h2{color:#285338}
+.page[data-page=bible] .bible-track-book .hint,.page[data-page=bible] .bible-bookselect>.hint,.page[data-page=bible] .bible-track-legend{color:#45534b}
+.page[data-page=bible] .daily-sticker-note{background:#fff8e8;border-color:#eeddb5;color:#694b19}
+.page[data-page=bible] .bible-sticker{background:#fff;border-color:#d7dfda;color:#233e33}
+.page[data-page=bible] .bible-sticker[aria-pressed=true]{background:#fff5da;border-color:#d4b46a;color:#694616}
+.page[data-page=bible] .bible-sticker .read-date{color:#705322}
+.page[data-page=bible] .bible-sticker.is-current{outline-color:#316d45}
+.page[data-page=bible] .bible-track-legend i{background:#fff;border-color:#c4d0c8}
+.page[data-page=bible] .bible-track-legend .selected i{border-color:#316d45}
+.page[data-page=bible] .bible-track-legend .read i{background:#fff5da;border-color:#d4b46a}
+.page[data-page=bible] .bible-track-gallery summary{color:#285338}
+.page[data-page=bible] .bible-track-gallery .book{background:#fff;border-color:#dce4dd;color:#2b4437}
+.page[data-page=bible] .bible-track-gallery .book.sel{background:#edf5e8;outline-color:#4a804f}
+.page[data-page=bible] .bible-selected .bible-kicker{color:#286d62}
+.page[data-page=bible] .bible-selected h2{color:#23493f}
+.page[data-page=bible] .bible-links a:first-child{background:#e7f4ed;border-color:#badbcc;color:#205c45}
+.page[data-page=bible] .bible-links a:nth-child(2){background:#fff0eb;border-color:#eccdc1;color:#8b4032}
+.page[data-page=bible] .bible-links a:first-child small{color:#325b49}
+.page[data-page=bible] .bible-links a:nth-child(2) small{color:#78443b}
+.page[data-page=bible] .bible-track-source,.page[data-page=bible] .bible-selected .hint{color:#45534b}
+.page[data-page=bible] .bible-selected .secondary{background:#fff;border-color:#cbd7ce;color:#285338}
+.page[data-page=bible] .bible-fallback{color:#235e52}
+
 </style></head><body><main class="shell"><div id="app"></div><nav class="nav" aria-label="주 메뉴"><div class="navin" id="nav"></div></nav></main><div id="toast" class="toast hidden" role="status"></div><script>
 'use strict';
 const CHANNEL='https://www.youtube.com/@ElianWorshipCCM', CHANNEL_ID='UCE24auk6JhcNMuiqvGL-FNA', UPLOADS='UU'+CHANNEL_ID.slice(2), BIBLE='https://bible.bskorea.or.kr/';
@@ -81,7 +198,7 @@ function trackSelectBook(value){const b=Number(value);if(!Number.isInteger(b)||!
 function trackSelectChapter(value){const n=Number(value);if(!Number.isInteger(n)||n<1||n>BOOKS[book].count)return;selectChapter(book,n);render()}
 function trackSticker(n){if(!Number.isInteger(n)||n<1||n>BOOKS[book].count)return;const id=book+':'+n,next=new Set(checked),was=next.has(id);if(was)next.delete(id);else next.add(id);if(!store('checked',[...next]))return;checked=next;syncFaithSticker(id,!was);const y=window.scrollY;render();window.scrollTo(0,y);toast(was?biblePlace(book,n)+' 읽음 취소':biblePlace(book,n)+' 읽음 완료 '+stickerFor(id))}
 function trackTestament(t){if(t!==0&&t!==1)return;if(testament!==t){const b=t?39:0;selectChapter(b,1)}render();bibleScroll('bible-bookselect')}
-function bible(){const b=BOOKS[book],count=[...checked].filter(x=>x.startsWith(book+':')).length,old=[...checked].filter(x=>+x.split(':')[0]<39).length,newCount=checked.size-old,done=checked.has(book+':'+chapter),place=biblePlace(book,chapter),unit=bibleUnit(book);return head('성경 읽기 · 통독관리')+feature('bible','BIBLE READING','말씀의 여정','하루 한 장씩, 어린양과 함께 말씀의 여정을 걸어요.',btn('통독 체크하기',"bibleScroll('bible-bookselect')"))+`<section class="panel bible-summary"><div class="bible-kicker">MY BIBLE JOURNEY</div><h2>나의 성경 통독</h2>${stats()}<div class="bible-split"><div><small>구약 39권</small><b>${old} / 929장</b><div class="bar"><span style="width:${old/929*100}%"></span></div></div><div><small>신약 27권</small><b>${newCount} / 260장</b><div class="bar"><span style="width:${newCount/260*100}%"></span></div></div></div><p class="hint">66권 · 1,189장 · 읽음 기록은 본인의 기기에만 저장됩니다.</p></section><section id="bible-bookselect" class="panel bible-bookselect"><div class="bible-kicker">MY READING STICKERS</div><h2>성경 통독 체크표</h2><div class="tabs" role="group" aria-label="구약 신약 선택"><button class="${testament===0?'sel':''}" aria-pressed="${testament===0}" onclick="trackTestament(0)">구약 39권</button><button class="${testament===1?'sel':''}" aria-pressed="${testament===1}" onclick="trackTestament(1)">신약 27권</button></div><div class="bible-track-filter"><div><label for="track-book">성경 선택</label><select id="track-book" onchange="trackSelectBook(this.value)">${BOOKS.map((x,i)=>({x,i})).filter(({i})=>testament===0?i<39:i>=39).map(({x,i})=>`<option value="${i}" ${i===book?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div><label for="track-chapter">읽을 ${unit} 선택</label><select id="track-chapter" onchange="trackSelectChapter(this.value)">${Array.from({length:b.count},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===chapter?'selected':''}>${n}${unit}${checked.has(book+':'+n)?' ✓':''}</option>`).join('')}</select></div></div><div class="bible-track-book">${bibleBookArt(book)}<div><h2>${esc(b.name)}</h2><p class="hint">${count} / ${b.count}${unit} 읽음 · ${journeyPercent(count,b.count)}%</p>${journeyHTML(count,b.count,true)}${count===b.count?'<span class="book-finished">👑 이 성경 완독!</span>':''}</div></div><div class="daily-sticker-note"><b aria-hidden="true">${dailyFaithSticker()}</b><span><strong>은혜의 말씀 스티커</strong><br>42종의 성경 상징을 만나세요.</span></div><p class="hint">읽은 ${unit}의 번호를 누르면 스티커와 읽은 날짜(년.월.일)가 함께 저장됩니다. 다시 누르면 취소됩니다. 날짜가 없던 이전 기록은 — 로 표시됩니다.</p><div class="bible-track-legend"><span class="read"><i></i>읽음 완료</span><span class="selected"><i></i>선택한 ${unit}</span><span><i></i>읽기 전</span></div><div class="bible-sticker-grid" role="group" aria-label="${esc(b.name)} 읽음 체크표">${Array.from({length:b.count},(_,i)=>i+1).map(n=>{const yes=checked.has(book+':'+n);return `<button type="button" class="bible-sticker ${n===chapter?'is-current':''}" aria-pressed="${yes}" aria-label="${esc(biblePlace(book,n))} ${yes?'읽음 완료, 취소'+readingDateLabel(book+':'+n):'읽음 표시'}" onclick="trackSticker(${n})"><span>${n}${unit}</span><span class="seal" aria-hidden="true">${yes?stickerFor(book+':'+n):''}</span>${readingDateHTML(book+':'+n,yes)}</button>`}).join('')}</div><details class="bible-track-gallery" ${bibleGalleryOpen?'open':''} ontoggle="bibleGalleryOpen=this.open"><summary>성경 그림으로 선택하기 · ${testament===0?'구약 39권':'신약 27권'}</summary><div class="booklist">${BOOKS.map((x,i)=>({x,i})).filter(({i})=>testament===0?i<39:i>=39).map(({x,i})=>`<button class="book ${i===book?'sel':''}" onclick="trackSelectBook(${i})">${bibleBookArt(i)}${esc(x.name)}<small>${[...checked].filter(y=>y.startsWith(i+':')).length}/${x.count}${bibleUnit(i)}</small></button>`).join('')}</div></details></section><section id="bible-selected" class="panel bible-selected"><div class="bible-kicker">개역개정 · 대한성서공회</div><div class="bible-title-line"><h2>${esc(place)}</h2><span class="bible-status">${done?'✓ 읽음 완료':'읽기 전'}</span></div><div class="bible-links"><a href="${esc(bibleChapterURL(book,chapter))}" target="_self" onclick="bibleRememberReturn()" rel="noreferrer">${svg('bible')}성경읽기<small>대한성서공회 ↗</small></a><a href="${BIBLE_LISTEN}" target="_self" onclick="bibleRememberReturn()" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm18 0h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z"/></svg>성경듣기<small>공식 음성 · 장 선택 ↗</small></a></div><p class="bible-track-source">본문 및 음성 제공: 대한성서공회. 외부 사이트에서 읽거나 들은 뒤 뒤로가기 또는 앱 전환으로 돌아와 체크해 주세요. 음성은 공식 페이지에서 범위와 음색을 선택합니다.</p><a class="bible-fallback" href="${BIBLE_READER}" target="_self" onclick="bibleRememberReturn()" rel="noreferrer">대한성서공회 사이트 열기 ↗</a><div class="bible-track-actions"><button class="secondary" onclick="trackSticker(chapter)">${done?'읽음 표시 취소':'✓ 현재 '+unit+' 읽음 표시'}</button><button class="primary" onclick="bibleFinish()">${done?'다음 '+unit+'으로':'✓ 완료 · 다음 '+unit+'으로'}</button></div><div class="bible-nav" style="margin-top:10px"><button class="secondary" onclick="moveChapter(-1)" ${book===0&&chapter===1?'disabled':''}>‹ 이전 ${unit}</button><button class="secondary" onclick="moveChapter(1)" ${book===65&&chapter===b.count?'disabled':''}>다음 ${unit} ›</button></div><button class="secondary full" style="margin-top:10px" onclick="bibleScroll('bible-bookselect')">통독 체크표로 ↑</button><p class="hint">공식 사이트의 본문과 음원을 복제하거나 저장하지 않습니다. 체크표는 인터넷 연결 없이도 앱 화면이 열려 있으면 이용할 수 있습니다.</p></section>`}
+function bible(){const b=BOOKS[book],count=[...checked].filter(x=>x.startsWith(book+':')).length,old=[...checked].filter(x=>+x.split(':')[0]<39).length,newCount=checked.size-old,done=checked.has(book+':'+chapter),place=biblePlace(book,chapter),unit=bibleUnit(book);return head('성경 읽기 · 통독관리')+feature('bible','BIBLE READING','말씀의 여정','하루 한 장씩, 어린양과 함께 말씀의 여정을 걸어요.',btn('통독 체크하기',"bibleScroll('bible-bookselect')"))+`<section class="panel bible-summary"><div class="bible-kicker">MY BIBLE JOURNEY</div><h2>나의 성경 통독</h2>${stats()}<div class="bible-split"><div><small>구약 39권</small><b>${old} / 929장</b><div class="bar"><span style="width:${old/929*100}%"></span></div></div><div><small>신약 27권</small><b>${newCount} / 260장</b><div class="bar"><span style="width:${newCount/260*100}%"></span></div></div></div><p class="hint">66권 · 1,189장 · 읽음 기록은 본인의 기기에만 저장됩니다.</p></section><section id="bible-bookselect" class="panel bible-bookselect"><div class="bible-kicker">MY READING STICKERS</div><h2>성경 통독 체크표</h2><div class="tabs" role="group" aria-label="구약 신약 선택"><button class="${testament===0?'sel':''}" aria-pressed="${testament===0}" onclick="trackTestament(0)">구약 39권</button><button class="${testament===1?'sel':''}" aria-pressed="${testament===1}" onclick="trackTestament(1)">신약 27권</button></div><div class="bible-track-filter"><div><label for="track-book">성경 선택</label><select id="track-book" onchange="trackSelectBook(this.value)">${BOOKS.map((x,i)=>({x,i})).filter(({i})=>testament===0?i<39:i>=39).map(({x,i})=>`<option value="${i}" ${i===book?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div><label for="track-chapter">읽을 ${unit} 선택</label><select id="track-chapter" onchange="trackSelectChapter(this.value)">${Array.from({length:b.count},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===chapter?'selected':''}>${n}${unit}${checked.has(book+':'+n)?' ✓':''}</option>`).join('')}</select></div></div><div class="bible-track-book">${bibleBookArt(book)}<div><h2>${esc(b.name)}</h2><p class="hint">${count} / ${b.count}${unit} 읽음 · ${journeyPercent(count,b.count)}%</p>${journeyHTML(count,b.count,true)}${count===b.count?'<span class="book-finished">👑 이 성경 완독!</span>':''}</div></div><div class="daily-sticker-note"><b aria-hidden="true">${dailyFaithSticker()}</b><span><strong>은혜의 말씀 스티커</strong><br>42종의 성경 상징을 만나세요.</span></div><p class="hint">읽은 ${unit}의 번호를 누르면 스티커와 읽은 날짜(년.월.일)가 함께 저장됩니다. 다시 누르면 취소됩니다. 날짜가 없던 이전 기록은 — 로 표시됩니다.</p><div class="bible-track-legend"><span class="read"><i></i>읽음 완료</span><span class="selected"><i></i>선택한 ${unit}</span><span><i></i>읽기 전</span></div><div class="bible-sticker-grid" role="group" aria-label="${esc(b.name)} 읽음 체크표">${Array.from({length:b.count},(_,i)=>i+1).map(n=>{const yes=checked.has(book+':'+n);return `<button type="button" class="bible-sticker ${n===chapter?'is-current':''}" aria-pressed="${yes}" aria-label="${esc(biblePlace(book,n))} ${yes?'읽음 완료, 취소'+readingDateLabel(book+':'+n):'읽음 표시'}" onclick="trackSticker(${n})"><span>${n}${unit}</span><span class="seal" aria-hidden="true">${yes?stickerFor(book+':'+n):''}</span>${readingDateHTML(book+':'+n,yes)}</button>`}).join('')}</div><details class="bible-track-gallery" ${bibleGalleryOpen?'open':''} ontoggle="bibleGalleryOpen=this.open"><summary>성경 그림으로 선택하기 · ${testament===0?'구약 39권':'신약 27권'}</summary><div class="booklist">${BOOKS.map((x,i)=>({x,i})).filter(({i})=>testament===0?i<39:i>=39).map(({x,i})=>`<button class="book ${i===book?'sel':''}" onclick="trackSelectBook(${i})">${bibleBookArt(i)}${esc(x.name)}<small>${[...checked].filter(y=>y.startsWith(i+':')).length}/${x.count}${bibleUnit(i)}</small></button>`).join('')}</div></details></section><section id="bible-selected" class="panel bible-selected"><div class="bible-kicker">개역개정 · 대한성서공회</div><div class="bible-title-line"><h2>${esc(place)}</h2><span class="bible-status">${done?'✓ 읽음 완료':'읽기 전'}</span></div><div class="bible-links"><a href="${esc(bibleChapterURL(book,chapter))}" target="_self" onclick="bibleRememberReturn()" rel="noreferrer">${svg('bible')}성경읽기<small>대한성서공회 ↗</small></a><a href="${BIBLE_LISTEN}" target="_self" onclick="bibleRememberReturn()" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm18 0h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z"/></svg>성경듣기<small>공식 음성 · 장 선택 ↗</small></a></div><p class="bible-track-source">본문 및 음성 제공: 대한성서공회. 외부 사이트에서 읽거나 들은 뒤 뒤로가기 또는 앱 전환으로 돌아와 체크해 주세요. 음성은 공식 페이지에서 범위와 음색을 선택합니다.</p><a class="bible-fallback" href="${BIBLE_READER}" target="_self" onclick="bibleRememberReturn()" rel="noreferrer">대한성서공회 사이트 열기 ↗</a><button class="secondary full" style="margin-top:10px" onclick="bibleScroll('bible-bookselect')">통독 체크표로 ↑</button><p class="hint">공식 사이트의 본문과 음원을 복제하거나 저장하지 않습니다. 체크표는 인터넷 연결 없이도 앱 화면이 열려 있으면 이용할 수 있습니다.</p></section>`}
 function selectChapter(b,c){book=b;chapter=c;testament=b<39?0:1;last={b,c};store('last',last)}function resumeBible(){selectChapter(last.b,last.c);go('bible');setTimeout(()=>document.querySelector('.ch.current')?.scrollIntoView({block:'center'}),50)}function changeTestament(t){testament=t;if((book<39?0:1)!==t)selectChapter(t?39:0,1);render()}function chooseBook(b){selectChapter(b,1);render()}function chooseChapter(c){selectChapter(book,c);render();bibleScroll('bible-selected')}function toggleChapter(){let id=book+':'+chapter,old=new Set(checked);if(checked.has(id))checked.delete(id);else checked.add(id);if(!store('checked',[...checked]))checked=old;else{syncFaithSticker(id,checked.has(id));toast(checked.has(id)?'통독 기록이 저장되었습니다.':'읽음 표시를 취소했습니다.')}render()}function moveChapter(n){let b=book,c=chapter+n;if(c>BOOKS[b].count){if(b===65)return;b++;c=1}if(c<1){if(b===0)return;b--;c=BOOKS[b].count}selectChapter(b,c);render()}
 function praise(){return head('은혜 찬양')+feature('praise','ELIAN WORSHIP','말씀으로 드리는 예배','창작 CCM과 믿음의 고백을 담은 찬양을 만나보세요.',link('공식 채널에서 듣기',CHANNEL,'primary'))+`<div class="shortcuts"><a class="shortcut" target="_blank" rel="noopener noreferrer" href="${CHANNEL}/videos"><span>🎵</span>최신 · 전체 찬양</a><a class="shortcut" target="_blank" rel="noopener noreferrer" href="${CHANNEL}/playlists"><span>▶</span>재생목록</a><a class="shortcut" target="_blank" rel="noopener noreferrer" href="${CHANNEL}/shorts"><span>♫</span>쇼츠 찬양</a><button class="shortcut" onclick="go('mood')"><span>💗</span>마음별 찬양</button></div>`+panel(`<h2>앱에서 찬양 감상</h2><div id="player-area"><button class="primary full" onclick="openUploads()">▶ 공식 유튜브 플레이어 열기</button></div><p class="hint">유튜브 인터넷 연결 필요. 재생목록이 지원되지 않으면 공식 채널에서 감상하세요. 자동 영상 목록 동기화는 아직 적용되지 않았습니다.</p>`)}
 function openUploads(){let area=document.getElementById('player-area');area.innerHTML=`<iframe class="player" title="엘리안 워십 유튜브 업로드 재생목록" src="https://www.youtube-nocookie.com/embed/videoseries?list=${UPLOADS}" allow="accelerometer; encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
