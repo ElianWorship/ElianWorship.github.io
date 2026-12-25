@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5eee4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="엘리안 워십"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>엘리안 워십 | 무료 앱 설치</title><meta name="description" content="말씀과 찬양으로 하나님과 함께. 엘리안 워십을 스마트폰에 무료로 설치하세요.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png">
+<meta property="og:type" content="website"><meta property="og:title" content="엘리안 워십 · 무료 앱 설치"><meta property="og:description" content="창작 찬양 CCM, 성경 읽기, QT 묵상, 다이어리, 말씀 카드. 회원가입 없이 무료로 이용하세요."><meta property="og:url" content="https://elianworship.github.io/install.html"><meta property="og:image" content="https://elianworship.github.io/hero-full-v35.webp">
+<style>
+*{box-sizing:border-box}html{background:#f5eee4;color:#183e43;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;line-height:1.6}body{margin:0}main{width:100%;max-width:540px;margin:auto;min-height:100vh;min-height:100dvh;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));}section{background:#fffdfa;border:1px solid #fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 32px #654b2420}header{padding:18px 18px 12px;text-align:center;background:linear-gradient(145deg,#fff9eb,#eaf1e5)}header img{display:block;width:84px;height:84px;border-radius:22px;margin:0 auto 8px;object-fit:contain}h1{font-size:30px;line-height:1.25;margin:0;font-weight:850;letter-spacing:-.06em}header p{margin:4px 0 0;font-size:16px;color:#615845}.hero{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#f5eee4}.content{padding:20px}h2{font-size:23px;letter-spacing:-.05em;line-height:1.4;margin:0 0 10px;text-align:center}.intro{text-align:center;color:#435b51;font-size:16px;margin:0 0 18px}.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 20px}.features span{background:#f0f4ec;border-radius:11px;padding:9px 4px;text-align:center;font-weight:650;font-size:15px}button,a.action{font:inherit;cursor:pointer;border:1px solid #cdd8c7;background:#fff;color:#244c3a;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;width:100%;min-height:54px;padding:12px 10px;font-size:17px;font-weight:750;line-height:1.35;margin:9px 0;touch-action:manipulation}button.primary{background:#386a46;color:#fff;border-color:#386a46;min-height:68px;font-size:23px;box-shadow:0 4px 10px #386a4625}button:focus-visible,a:focus-visible{outline:3px solid #b28335;outline-offset:3px}button:disabled{opacity:.65;cursor:wait}.notice{background:#f1f5ee;border:1px solid #d7e1d1;border-radius:14px;padding:14px;font-size:16px;margin:14px 0}.notice h3{font-size:19px;margin:0 0 8px}.notice ol{padding-left:25px;margin:8px 0}.notice li{margin:8px 0}.notice p{margin:8px 0}.small{font-size:13px;color:#5e6d63;text-align:center}.foot{text-align:center;font-size:13px;color:#566559;margin:15px 0}.foot a{color:#36594a}#status{font-size:15px;color:#335842;text-align:center;margin:10px 0;min-height:24px}#copytext{width:100%;font:inherit;border:1px solid #cdd8c7;border-radius:8px;padding:10px;background:#fff;color:#183e43} [hidden]{display:none!important}
+</style>
+<script>
+// Register the event before the rest of the page is parsed.
+let installEvent=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;window.refreshInstallUI?.();});
+</script>
+</head>
+<body><main><section>
+<header><img src="./icon-192.png" alt="" width="84" height="84"><h1>엘리안 워십</h1><p>Elian Worship · 말씀과 찬양으로 하나님과 함께</p></header>
+<div class="content"><h2>스마트폰에 무료로 설치하세요</h2><p class="intro">한 번 설치하면 홈 화면에서<br>편하게 말씀과 찬양을 만나실 수 있습니다.</p>
+<div class="features"><span>🎵 창작 찬양 CCM</span><span>📖 성경 통독</span><span>🌱 QT 묵상</span><span>💌 다이어리 · 말씀 카드</span></div>
+<button type="button" id="install" class="primary">무료 앱 설치하기</button>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="guide" class="notice" hidden><h3 id="guideTitle">설치 안내</h3><div id="guideBody"></div><button type="button" id="copy">설치 링크 복사</button><input id="copytext" type="text" readonly value="https://elianworship.github.io/install.html" aria-label="설치 링크" hidden><a class="action" href="https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/ios" id="appleHelp" target="_blank" rel="noopener noreferrer" hidden>아이폰 공식 설치 안내 ↗</a></div>
+<a class="action" href="./">설치하지 않고 바로 이용하기</a><p class="small">무료 · 회원가입 없음 · 앱스토어 불필요<br>설치 여부와 관계없이 이용하실 수 있습니다.</p>
+<noscript><div class="notice">갤럭시는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 아이폰은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.</div></noscript>
+</div></section><p class="foot"><a href="./privacy.html">개인정보 및 이용 안내</a> · 엘리안 워십</p></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), button=$('install'), status=$('status'), guide=$('guide');
+const ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua), inApp=/KAKAOTALK|KakaoTalk|FBAN|FBAV|Instagram|Line\//i.test(ua), standalone=()=>navigator.standalone===true||['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(x=>matchMedia('(display-mode: '+x+')').matches);
+const installURL='https://elianworship.github.io/install.html';
+let installed=false,busy=false;
+function say(s){status.textContent=s;}
+function showGuide(){guide.hidden=false;$('appleHelp').hidden=!ios;const title=$('guideTitle'), body=$('guideBody');
+ if(ios){title.textContent='아이폰 설치 방법';body.innerHTML=(inApp?'<p>먼저 카카오톡 메뉴에서 <strong>Safari 또는 외부 브라우저로 열기</strong>를 선택하세요. 메뉴가 없으면 아래 링크 복사 버튼을 누르고 Safari 주소창에 붙여 넣으세요.</p>':'')+'<ol><li>Safari의 <strong>공유 버튼(□↑)</strong>을 누르세요. 최신 버전에서는 페이지 메뉴 안에 있습니다.</li><li><strong>홈 화면에 추가</strong>를 누르세요.</li><li>‘웹 앱으로 열기’가 표시되면 켜고 <strong>추가</strong>를 누르세요.</li></ol><p>홈 화면의 엘리안 워십 아이콘으로 실행하세요.</p>';}
+ else if(android&&inApp){title.textContent='갤럭시 설치 방법';body.innerHTML='<p>카카오톡 안에서는 앱 설치가 제한될 수 있습니다.</p><ol><li>위의 크롬 열기 버튼을 누르세요.</li><li>열리지 않으면 카카오톡 메뉴에서 <strong>다른 브라우저로 열기</strong>를 선택하거나 아래 링크를 복사하여 Chrome 주소창에 붙여 넣으세요.</li><li>Chrome에서 무료 앱 설치 버튼을 누르고 설치를 확인하세요.</li></ol>';}
+ else {title.textContent=android?'갤럭시 설치 방법':'브라우저에서 앱 설치';body.innerHTML='<ol><li>Chrome의 오른쪽 위 <strong>점 세 개(⋮)</strong>를 누르세요.</li><li><strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 선택하세요.</li><li>설치를 확인하세요.</li></ol><p>이미 설치하셨다면 홈 화면의 아이콘으로 실행하세요.</p>';}
+}
+function refresh(){if(installed){button.textContent='엘리안 워십 이용하기';say('설치가 확인되었습니다. 홈 화면의 앱 아이콘으로 실행하실 수 있습니다.');return;}if(ios){button.textContent='아이폰 설치하기';say('아이폰은 홈 화면 추가로 설치합니다.');}else if(installEvent||typeof navigator.install==='function'){button.textContent='무료 앱 설치하기';say('버튼을 누르고 설치를 확인하세요.');}else if(android&&inApp){button.textContent='크롬에서 설치하기';say('카카오톡에서 크롬으로 연결합니다.');}else{button.textContent='무료 앱 설치하기';say('설치 창을 사용할 수 없으면 설치 방법을 안내합니다.');}button.disabled=busy;}
+window.refreshInstallUI=refresh;
+if(standalone()){location.replace('./');return;}
+window.addEventListener('appinstalled',()=>{installed=true;guide.hidden=true;refresh();});
+button.addEventListener('click',async()=>{if(busy)return;if(installed){location.href='./';return;}if(ios){showGuide();return;}
+ if(installEvent){const e=installEvent;installEvent=null;busy=true;button.disabled=true;try{await e.prompt();const choice=await e.userChoice;if(choice.outcome==='accepted'){say('설치 요청을 완료했습니다. 홈 화면의 아이콘을 확인하세요.');}else{say('설치를 취소했습니다. 언제든 다시 설치할 수 있습니다.');showGuide();}}catch{showGuide();}finally{busy=false;button.disabled=false;if(installed||installEvent)refresh();}return;}
+ if(typeof navigator.install==='function'){busy=true;button.disabled=true;try{await navigator.install();say('설치 또는 앱 열기 요청이 완료되었습니다. 홈 화면을 확인하세요.');}catch{say('설치 창을 완료하지 못했습니다. 아래 안내를 확인해 주세요.');showGuide();}finally{busy=false;button.disabled=false;}return;}
+ showGuide();if(android&&inApp){say('크롬이 열리지 않으면 아래 안내를 따라 주세요.');location.href='intent://elianworship.github.io/install.html#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(installURL)+';end';}
+});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(installURL);say('링크를 복사했습니다. Chrome 또는 Safari 주소창에 붙여 넣으세요.');}catch{$('copytext').hidden=false;$('copytext').focus();$('copytext').select();say('아래 주소를 길게 눌러 복사하세요.');}});
+refresh();if(ios||inApp)showGuide();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script></body></html>
