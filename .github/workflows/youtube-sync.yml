@@ -78,52 +78,21 @@ jobs:
                       return items
                   params["pageToken"] = token
 
-          info = api(
-              "channels",
-              part="contentDetails",
-              id=channel
-          )
-
+          info = api("channels", part="contentDetails", id=channel)
           if not info.get("items"):
               raise SystemExit("Channel not found")
-
-          uploads = info["items"][0]["contentDetails"][
-              "relatedPlaylists"
-          ]["uploads"]
-
-          entries = collect(
-              "playlistItems",
-              part="contentDetails",
-              playlistId=uploads
-          )
-
-          ids = list(dict.fromkeys(
-              x["contentDetails"]["videoId"]
-              for x in entries
-          ))
-
+          uploads = info["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+          entries = collect("playlistItems", part="contentDetails", playlistId=uploads)
+          ids = list(dict.fromkeys(x["contentDetails"]["videoId"] for x in entries))
           videos = []
-
           for i in range(0, len(ids), 50):
-              result = api(
-                  "videos",
-                  part="snippet,contentDetails,status",
-                  id=",".join(ids[i:i+50])
-              )
-
+              result = api("videos", part="snippet,contentDetails,status", id=",".join(ids[i:i+50]))
               for item in result.get("items", []):
                   s = item["snippet"]
                   if item["status"]["privacyStatus"] != "public":
                       continue
-
                   thumbs = s.get("thumbnails", {})
-                  thumbnail = (
-                      thumbs.get("high")
-                      or thumbs.get("medium")
-                      or thumbs.get("default")
-                      or {}
-                  )
-
+                  thumbnail = thumbs.get("high") or thumbs.get("medium") or thumbs.get("default") or {}
                   videos.append({
                       "id": item["id"],
                       "title": s["title"],
@@ -132,19 +101,9 @@ jobs:
                       "duration": item["contentDetails"]["duration"],
                       "embeddable": item["status"].get("embeddable", False)
                   })
-
-          videos.sort(
-              key=lambda x: x["publishedAt"],
-              reverse=True
-          )
-
+          videos.sort(key=lambda x: x["publishedAt"], reverse=True)
           playlists = []
-
-          for item in collect(
-              "playlists",
-              part="snippet,contentDetails",
-              channelId=channel
-          ):
+          for item in collect("playlists", part="snippet,contentDetails", channelId=channel):
               s = item["snippet"]
               playlists.append({
                   "id": item["id"],
@@ -153,19 +112,40 @@ jobs:
                   "thumbnails": s.get("thumbnails", {})
               })
 
+          # Recommend only videos in these existing worship playlists.
+          # Exclude videos also appearing in the general-music playlist.
+          approved_names = ("믿음의고백", "설교말씀으로만든ccm", "라이브감성찬양")
+          included = set()
+          excluded = set()
+          selected = []
+          for p in playlists:
+              title = "".join(p["title"].casefold().split())
+              general = "엘리안뮤직" in title or "elianmusic" in title
+              worship = any(name in title for name in approved_names)
+              if not general and not worship:
+                  continue
+              members = collect("playlistItems", part="contentDetails", playlistId=p["id"])
+              member_ids = {x.get("contentDetails", {}).get("videoId") for x in members}
+              member_ids.discard(None)
+              if general:
+                  excluded.update(member_ids)
+              elif worship:
+                  included.update(member_ids)
+                  selected.append(p["title"])
+          recommendation_ids = sorted((included - excluded) & {v["id"] for v in videos})
           result = {
               "channelId": channel,
               "updatedAt": datetime.now(timezone.utc).isoformat(),
               "videos": videos,
-              "playlists": playlists
+              "playlists": playlists,
+              "recommendationIds": recommendation_ids
           }
-
-          with open("_site/youtube.json", "w",
-                    encoding="utf-8") as f:
+          with open("_site/youtube.json", "w", encoding="utf-8") as f:
               json.dump(result, f, ensure_ascii=False, indent=2)
-
           print(f"Videos: {len(videos)}")
           print(f"Playlists: {len(playlists)}")
+          print(f"Recommendation playlists: {len(selected)}")
+          print(f"Recommendation candidates before duration filtering: {len(recommendation_ids)}")
           PY
 
       - name: Configure Pages
