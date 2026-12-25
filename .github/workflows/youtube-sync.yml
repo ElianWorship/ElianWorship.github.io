@@ -84,36 +84,50 @@ jobs:
           uploads = info["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
           entries = collect("playlistItems", part="contentDetails", playlistId=uploads)
           ids = list(dict.fromkeys(x["contentDetails"]["videoId"] for x in entries))
-          videos = []
-          for i in range(0, len(ids), 50):
-              result = api("videos", part="snippet,contentDetails,status", id=",".join(ids[i:i+50]))
-              for item in result.get("items", []):
-                  s = item["snippet"]
-                  if item["status"]["privacyStatus"] != "public":
-                      continue
-                  thumbs = s.get("thumbnails", {})
-                  thumbnail = thumbs.get("high") or thumbs.get("medium") or thumbs.get("default") or {}
-                  videos.append({
-                      "id": item["id"],
-                      "title": s["title"],
-                      "thumbnail": thumbnail.get("url", ""),
-                      "publishedAt": s["publishedAt"],
-                      "duration": item["contentDetails"]["duration"],
-                      "embeddable": item["status"].get("embeddable", False)
-                  })
+          def public_videos(video_ids):
+              found = []
+              for i in range(0, len(video_ids), 50):
+                  result = api("videos", part="snippet,contentDetails,status", id=",".join(video_ids[i:i+50]))
+                  for item in result.get("items", []):
+                      s = item["snippet"]
+                      if item["status"]["privacyStatus"] != "public":
+                          continue
+                      thumbs = s.get("thumbnails", {})
+                      thumbnail = thumbs.get("high") or thumbs.get("medium") or thumbs.get("default") or {}
+                      found.append({
+                          "id": item["id"], "title": s["title"],
+                          "thumbnail": thumbnail.get("url", ""),
+                          "publishedAt": s["publishedAt"],
+                          "duration": item["contentDetails"]["duration"],
+                          "embeddable": item["status"].get("embeddable", False)
+                      })
+              return found
+
+          videos = public_videos(ids)
           videos.sort(key=lambda x: x["publishedAt"], reverse=True)
           playlists = []
+          ordered_members = {}
           for item in collect("playlists", part="snippet,contentDetails", channelId=channel):
               s = item["snippet"]
+              pid = item["id"]
               playlists.append({
-                  "id": item["id"],
-                  "title": s["title"],
+                  "id": pid, "title": s["title"],
                   "count": item["contentDetails"]["itemCount"],
                   "thumbnails": s.get("thumbnails", {})
               })
+              entries = collect("playlistItems", part="snippet,contentDetails", playlistId=pid)
+              entries.sort(key=lambda x: x.get("snippet", {}).get("position", 0))
+              ordered_members[pid] = [x.get("contentDetails", {}).get("videoId") for x in entries]
 
-          # Recommend only videos in these existing worship playlists.
-          # Exclude videos also appearing in the general-music playlist.
+          # Include public videos from other channels only within their playlist.
+          # Preserve repetitions and original order; omit unavailable/private/unlisted videos.
+          by_id = {v["id"]: v for v in videos}
+          other_ids = list(dict.fromkeys(vid for members in ordered_members.values() for vid in members if vid and vid not in by_id))
+          by_id.update({v["id"]: v for v in public_videos(other_ids)})
+          for p in playlists:
+              p["members"] = [by_id[vid] for vid in ordered_members[p["id"]] if vid in by_id]
+
+          # Keep the existing daily-recommendation eligibility and exclusions.
           approved_names = ("믿음의고백", "설교말씀으로만든ccm", "라이브감성찬양")
           included = set()
           excluded = set()
@@ -122,10 +136,7 @@ jobs:
               title = "".join(p["title"].casefold().split())
               general = "엘리안뮤직" in title or "elianmusic" in title
               worship = any(name in title for name in approved_names)
-              if not general and not worship:
-                  continue
-              members = collect("playlistItems", part="contentDetails", playlistId=p["id"])
-              member_ids = {x.get("contentDetails", {}).get("videoId") for x in members}
+              member_ids = set(ordered_members[p["id"]])
               member_ids.discard(None)
               if general:
                   excluded.update(member_ids)
@@ -144,6 +155,7 @@ jobs:
               json.dump(result, f, ensure_ascii=False, indent=2)
           print(f"Videos: {len(videos)}")
           print(f"Playlists: {len(playlists)}")
+          print(f"Public playlist entries: {sum(len(p['members']) for p in playlists)}")
           print(f"Recommendation playlists: {len(selected)}")
           print(f"Recommendation candidates before duration filtering: {len(recommendation_ids)}")
           PY
