@@ -3,7 +3,7 @@ name: Elian Worship YouTube Sync
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17,47 * * * *'
 
 permissions:
   contents: read
