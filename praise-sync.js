@@ -1,7 +1,7 @@
 /* Elian Worship — public YouTube catalogue, v3.1 */
 (() => {
   'use strict';
-  const state = { data: null, pending: null, tab: 'home', query: '', limit: 24 };
+  const state = { data: null, pending: null, tab: 'home', query: '', limit: 24, expanded: null, memberQueries: new Map() };
   const idOK = id => typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id);
   const listOK = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,150}$/.test(id);
   const node = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
@@ -50,6 +50,35 @@
       b.append(thumb,node('strong','yt-preview-title',x.title));b.onclick=()=>selectItem(x);grid.append(b);
     }
   }
+  // Playlist members are supplied by the scheduled sync in YouTube's playlist order.
+  function playlistMembers(p) {
+    if(!Array.isArray(p.members))return null;
+    return p.members.filter(v=>v&&idOK(v.id)&&typeof v.title==='string');
+  }
+  function memberPanel(p, parent){
+    const section=node('section','yt-members');section.id='yt-members-'+p.id;section.setAttribute('aria-label',p.title+' 곡 목록');
+    const entries=playlistMembers(p);
+    const head=node('div','yt-member-head');head.append(node('strong','',p.title));const play=node('button','secondary','▶ 전체 재생');play.type='button';play.onclick=()=>selectItem(p,true);head.append(play);section.append(head);
+    if(entries===null){section.append(node('p','yt-note','수록곡 정보가 아직 갱신되지 않았습니다. 목록 새로고침 후 다시 확인해 주세요.'));section.append(external('유튜브 재생목록 열기 ↗','https://www.youtube.com/playlist?list='+encodeURIComponent(p.id)));return section;}
+    const info=node('p','yt-note');section.append(info);
+    const search=node('input','yt-member-search');search.type='search';search.placeholder='이 재생목록에서 곡 검색';search.setAttribute('aria-label','재생목록 내 곡 검색');search.value=state.memberQueries.get(p.id)||'';section.append(search);
+    const rows=node('div','yt-member-list');section.append(rows);
+    function show(){const q=search.value.trim().toLocaleLowerCase('ko-KR');state.memberQueries.set(p.id,search.value);const visible=entries.map((v,i)=>({v,i})).filter(({v})=>!q||v.title.toLocaleLowerCase('ko-KR').includes(q));info.textContent=`공개 수록 영상 ${entries.length.toLocaleString('ko-KR')}개`+(q?` · 검색 결과 ${visible.length}개`:'')+(Number(p.count)>entries.length?' · 비공개·삭제 등 표시 불가 영상 제외':'');rows.replaceChildren();
+      if(!visible.length){rows.append(node('p','yt-empty',q?'검색 결과가 없습니다.':'표시 가능한 공개 영상이 없습니다.'));return;}
+      const fragment=document.createDocumentFragment();for(const {v,i} of visible){const b=node('button','yt-member-row');b.type='button';b.setAttribute('aria-label',v.title+' 재생');b.append(node('span','yt-member-no',String(i+1)));const thumb=node('span','yt-member-thumb','♫');const u=imageURL(v.thumbnail);if(u){const img=node('img');img.alt='';img.loading='lazy';img.src=u;img.onerror=()=>img.remove();thumb.replaceChildren(img);}const d=duration(v.duration);if(d)thumb.append(node('span','yt-duration',d));const copy=node('span','yt-copy');copy.append(node('strong','',v.title));if(v.embeddable===false)copy.append(node('small','','유튜브에서 감상'));b.append(thumb,copy,node('span','yt-play','▶'));b.onclick=()=>selectItem(v);fragment.append(b);}rows.append(fragment);
+    }
+    search.oninput=show;show();return section;
+  }
+  function playlistRow(p,main){
+    const wrapper=node('div','yt-playlist-group');const top=node('div','yt-playlist-top');main.setAttribute('aria-label',p.title+' 전체 재생');top.append(main);
+    const toggle=node('button','yt-expand','곡 목록 보기 ▾');toggle.type='button';toggle.setAttribute('aria-controls','yt-members-'+p.id);top.append(toggle);wrapper.append(top);
+    function setOpen(open){toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'곡 목록 접기 ▴':'곡 목록 보기 ▾';if(open){if(!wrapper.querySelector('.yt-members'))wrapper.append(memberPanel(p,wrapper));}else wrapper.querySelector('.yt-members')?.remove();}
+    toggle.onclick=()=>{const opening=state.expanded!==p.id;const parent=wrapper.parentElement;if(opening&&parent){for(const group of parent.querySelectorAll('.yt-playlist-group')){if(group!==wrapper){group.querySelector('.yt-members')?.remove();const other=group.querySelector('.yt-expand');other.setAttribute('aria-expanded','false');other.textContent='곡 목록 보기 ▾';}}}state.expanded=opening?p.id:null;setOpen(opening);};
+    setOpen(state.expanded===p.id);return wrapper;
+  }
+  style.textContent+=`
+  .yt-playlist-top{display:flex;align-items:stretch;gap:6px}.yt-playlist-top>.yt-item{flex:1;width:auto;min-width:0}.yt-playlist-top .yt-thumb{flex-basis:37%}.yt-expand{flex:0 0 70px;min-height:44px;padding:7px 4px;border:1px solid #d3dfcf;border-radius:12px;color:#365b42;background:#f5faf2;font-size:12px;font-weight:800;line-height:1.4;white-space:normal}.yt-expand[aria-expanded=true]{background:#e4efdd}.yt-members{margin:7px 0 9px;padding:9px;border:1px solid #dbe6d5;border-radius:13px;background:#f6faf3}.yt-member-head{display:flex;align-items:center;gap:8px;justify-content:space-between}.yt-member-head>strong{min-width:0;font-size:14px;overflow-wrap:anywhere;color:#284a3d}.yt-member-head>button{flex:none;font-size:11px;min-height:38px;padding:6px 9px}.yt-member-search{width:100%;margin:7px 0 9px!important;padding:9px!important;font-size:13px;min-height:40px;border-radius:10px}.yt-member-list{display:grid;gap:6px}.yt-member-row{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e2e8dd;border-radius:10px;padding:6px;width:100%;text-align:left;min-height:52px;color:#183e43}.yt-member-no{font-size:11px;font-weight:700;color:#76826e;min-width:20px;text-align:center}.yt-member-thumb{position:relative;flex:0 0 30%;max-width:120px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#e9e4db;display:grid;place-items:center}.yt-member-thumb img{width:100%;height:100%;object-fit:contain;background:#171717}.yt-member-row .yt-copy strong{font-size:12px;-webkit-line-clamp:3}.yt-member-row .yt-play{font-size:15px}.yt-expand:focus-visible,.yt-member-row:focus-visible{outline:2px solid #205f66;outline-offset:2px}
+  `;
   function draw(root){
     if(!root.isConnected)return;
     const list=root.querySelector('.yt-list'), status=root.querySelector('.yt-status'), more=root.querySelector('.yt-more'), results=root.querySelector('.yt-results'), preview=root.querySelector('.yt-preview');list.replaceChildren();more.hidden=true;
@@ -71,14 +100,14 @@
     if(!filtered.length){list.append(node('p','yt-empty','검색 결과가 없습니다.'));return;}
     for(const x of filtered.slice(0,state.limit)){
       const b=node('button','yt-item');b.type='button';b.setAttribute('aria-label',x.title+' 재생');const thumb=node('span','yt-thumb','♫');const t=playlist?(x.thumbnails?.high||x.thumbnails?.medium||x.thumbnails?.default)?.url:x.thumbnail;const u=imageURL(t);if(u){const img=node('img');img.alt='';img.loading='lazy';img.src=u;img.onerror=()=>img.remove();thumb.replaceChildren(img);}const dur=playlist?`${Number(x.count)||0}개`:duration(x.duration);if(dur)thumb.append(node('span','yt-duration',dur));
-      const copy=node('span','yt-copy');copy.append(node('strong','',x.title),node('small','',playlist?'유튜브 재생목록':dateText(x.publishedAt)));if(isMusic(x))copy.append(node('span','yt-kind','엘리안 뮤직'));else if(!playlist&&isShort(x))copy.append(node('span','yt-kind yt-kind-short','SHORTS'));b.append(thumb,copy,node('span','yt-play','▶'));b.onclick=()=>selectItem(x,playlist);list.append(b);
+      const copy=node('span','yt-copy');copy.append(node('strong','',x.title),node('small','',playlist?'유튜브 재생목록':dateText(x.publishedAt)));if(isMusic(x))copy.append(node('span','yt-kind','엘리안 뮤직'));else if(!playlist&&isShort(x))copy.append(node('span','yt-kind yt-kind-short','SHORTS'));b.append(thumb,copy,node('span','yt-play','▶'));b.onclick=()=>selectItem(x,playlist);list.append(playlist?playlistRow(x,b):b);
     }
     more.hidden=filtered.length<=state.limit;
   }
   function init(){
     const root=document.getElementById('yt-catalogue');if(!root)return;const input=root.querySelector('input');input.value=state.query;
     input.oninput=()=>{state.query=input.value;state.limit=24;draw(root);};
-    const choose=(tab,clear=false)=>{state.tab=tab;state.limit=24;if(clear){state.query='';input.value='';}draw(root);if(tab!=='home')root.querySelector('.yt-section-title').scrollIntoView({block:'nearest',behavior:'smooth'});};
+    const choose=(tab,clear=false)=>{state.tab=tab;state.limit=24;state.expanded=null;if(clear){state.query='';input.value='';}draw(root);if(tab!=='home')root.querySelector('.yt-section-title').scrollIntoView({block:'nearest',behavior:'smooth'});};
     root.querySelectorAll('[data-yt-tab]').forEach(b=>b.onclick=()=>choose(b.dataset.ytTab));
     root.querySelector('[data-yt-preview-all]').onclick=()=>choose('latest',true);
     root.querySelector('[data-yt-back]').onclick=()=>choose('home',true);
@@ -88,7 +117,7 @@
   }
   let openShortsNext=false; window.ewOpenHomeShorts=()=>{openShortsNext=true;go('praise');};
   screens.praise=()=>{
-    state.tab=openShortsNext?'shorts':'home';openShortsNext=false;state.query='';state.limit=24;queueMicrotask(init);
+    state.tab=openShortsNext?'shorts':'home';openShortsNext=false;state.query='';state.limit=24;state.expanded=null;state.memberQueries.clear();queueMicrotask(init);
     return `<header class="subhero yt-compact-hero"><img src="hero-full-v35.webp" alt="엘리안 워십"><button class="homebutton" onclick="go('home')">‹ 홈</button>${alertBell()}</header><div class="yt-brandline">말씀 찬양과 믿음의 고백으로 만든 <strong>창작 찬양 CCM</strong></div><section id="yt-player" class="panel" hidden></section>`+panel(`<div id="yt-catalogue"><div class="yt-intro"><div><span class="yt-eyebrow">ELIAN WORSHIP · CCM</span><h2>오늘, 어떤 찬양을 들을까요?</h2></div><img src="assets/praise.webp" alt=""></div><label class="yt-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="찬양 제목 검색" placeholder="찬양 제목을 검색하세요"></label><div class="yt-categories" role="group" aria-label="찬양 종류">${categoryHTML()}</div><section class="yt-preview"><div class="yt-preview-head"><h2><span aria-hidden="true" class="yt-redplay">▶</span> 최신 유튜브 영상</h2><button type="button" class="yt-textbutton" data-yt-preview-all>전체 보기 ›</button></div><div class="yt-preview-grid"></div></section><section class="yt-results" hidden><div class="yt-listhead"><h2 class="yt-section-title">최신 찬양</h2><button type="button" class="yt-textbutton" data-yt-back>전체 메뉴</button></div><div class="yt-status" role="status"></div><div class="yt-list"></div><button type="button" class="secondary yt-more" hidden>영상 더 보기</button></section><button type="button" class="yt-mood yt-daily-link" onclick="go('mood')"><img src="${sunURL}" alt=""><span><strong>오늘의 찬양</strong><small>매일 한 곡 · 랜덤 찬양 추천</small></span><b aria-hidden="true">›</b></button><div class="yt-links"><button class="secondary" type="button" data-yt-refresh>목록 새로고침</button>${link('공식 채널',CHANNEL)}${link('공식 쇼츠',CHANNEL+'/shorts')}</div><p class="yt-note yt-disclaimer">제목의 쇼츠 표시를 기준으로 자동 분류합니다. 표시가 없는 쇼츠나 일반 음악이 일부 포함될 수 있습니다.</p></div>`);
   };
   // Daily recommendation: use only playlist membership supplied by the server-side sync.
