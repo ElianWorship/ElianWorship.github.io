@@ -444,8 +444,8 @@ html.ew-booting #ew-launch{opacity:1;visibility:visible;pointer-events:auto;tran
 @media(max-width:360px){.page[data-page=bible] .bible-platform-quick{gap:7px;padding:11px!important}.bible-platform-copy strong{font-size:13px}.bible-platform-copy small{font-size:10px}.bible-platform-btn{padding:9px 10px;font-size:13px;min-height:46px}}
 </style>
 
-<style id="ew-v46-mobile-ui">
-/* V4.6: equal, visible house and notification controls on the banner. */
+<style id="ew-v47-mobile-ui">
+/* V4.7: equal, visible house and notification controls on the banner. */
 #app .subhero .homebutton,
 #app .hero .hot.left,
 #app .hero>.ew-bell,
@@ -468,7 +468,7 @@ html.ew-booting #ew-launch{opacity:1;visibility:visible;pointer-events:auto;tran
 }
 #app .ew-bell .ew-badge{right:-3px;top:-3px}
 
-/* V4.6: merge the Bible title and feature artwork into one compact card. */
+/* V4.7: merge the Bible title and feature artwork into one compact card. */
 .page[data-page=bible] .bible-intro{
   position:relative;display:flex;align-items:center;overflow:hidden;
   min-height:136px;margin:10px 0 14px;padding:13px 14px;
@@ -498,7 +498,7 @@ html.ew-booting #ew-launch{opacity:1;visibility:visible;pointer-events:auto;tran
   mask-image:linear-gradient(90deg,transparent,#000 22%);
 }
 
-/* V4.6: slightly larger, softer lamb marker on the reading journey. */
+/* V4.7: slightly larger, softer lamb marker on the reading journey. */
 .page[data-page=bible] .journey-track{height:49px}
 .page[data-page=bible] .journey.compact .journey-track{height:40px}
 .page[data-page=bible] .journey:not(.completed) .journey-marker{
@@ -517,7 +517,7 @@ html.ew-booting #ew-launch{opacity:1;visibility:visible;pointer-events:auto;tran
   width:39px;height:29px;
 }
 
-/* V4.6: keep the two reading actions directly under the book/chapter selectors. */
+/* V4.7: keep the two reading actions directly under the book/chapter selectors. */
 .page[data-page=bible] .bible-bookselect>.bible-platform-quick,
 .page[data-page=bible] .bible-bookselect>.bible-selected{
   margin:12px 0;padding:12px 13px;border-radius:16px;
@@ -538,6 +538,95 @@ html.ew-booting #ew-launch{opacity:1;visibility:visible;pointer-events:auto;tran
   .page[data-page=bible] .bible-intro-copy{width:74%}
   .page[data-page=bible] .bible-intro>img{width:29%}
 }
+
+
+/* V4.7: clearer selected-reading notice card and square chapter stickers. */
+.page[data-page=bible] .bible-selected{
+  background:#fff!important;
+  border:1.5px solid #cfdad4!important;
+  box-shadow:0 3px 10px #56715f12!important;
+}
+.page[data-page=bible] .bible-selected .secondary{
+  background:#fff!important;
+  border:1.5px solid #bfcfc7!important;
+  color:#295343!important;
+  font-weight:800;
+}
+.page[data-page=bible] .bible-selected .bible-track-source{
+  margin:10px 0 0;
+  padding:10px 12px;
+  border-radius:14px;
+  background:#fff;
+  border:1.5px solid #c9d7d1;
+  color:#22493d;
+  font-size:13px;
+  line-height:1.6;
+  font-weight:700;
+}
+.page[data-page=bible] .bible-selected .bible-track-source strong{
+  color:#1d6451;
+}
+.page[data-page=bible] .bible-selected .hint{
+  margin-top:8px;
+  padding:10px 12px;
+  border-radius:14px;
+  background:#fff;
+  border:1px solid #d9e2dd;
+  color:#496055;
+  font-size:12px;
+  line-height:1.6;
+}
+.page[data-page=bible] .bible-sticker-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.page[data-page=bible] .bible-sticker,
+.page[data-page=bible] .bible-sticker[aria-pressed=true]{
+  min-height:0!important;
+  aspect-ratio:1/1;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  align-items:start;
+  justify-items:center;
+  gap:4px;
+  padding:8px 3px 6px;
+}
+.page[data-page=bible] .bible-sticker>span:first-child{
+  font-size:14px;
+  line-height:1.1;
+  font-weight:800;
+}
+.page[data-page=bible] .bible-sticker .seal{
+  align-self:center;
+  justify-self:center;
+  width:32px;
+  height:32px;
+  font-size:21px;
+}
+.page[data-page=bible] .bible-sticker[aria-pressed=true] .seal{
+  width:32px;
+  height:32px;
+  font-size:22px;
+}
+.page[data-page=bible] .bible-sticker .read-date{
+  min-height:22px;
+  font-size:9px;
+  line-height:1.15;
+  text-align:center;
+  white-space:normal;
+  word-break:keep-all;
+}
+@media(min-width:520px){
+  .page[data-page=bible] .bible-sticker-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:350px){
+  .page[data-page=bible] .bible-sticker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .page[data-page=bible] .bible-sticker .seal,
+  .page[data-page=bible] .bible-sticker[aria-pressed=true] .seal{width:28px;height:28px;font-size:19px}
+  .page[data-page=bible] .bible-sticker>span:first-child{font-size:13px}
+  .page[data-page=bible] .bible-sticker .read-date{font-size:8px}
+}
+
 </style>
 </head><body><div id="ew-launch" role="status" aria-label="엘리안 워십을 여는 중"><img src="icon-192.png" width="96" height="96" alt=""></div><main class="shell"><div id="app"></div><nav class="nav" aria-label="주 메뉴"><div class="navin" id="nav"></div></nav></main><script>
 (()=>{const nav=document.querySelector('.nav');const fit=()=>{const h=nav.getBoundingClientRect().height;if(nav.querySelector("button")&&h>0)document.documentElement.style.setProperty('--ew-nav-height',Math.ceil(h)+'px')};if('ResizeObserver' in window)new ResizeObserver(fit).observe(nav);window.addEventListener('resize',fit);window.addEventListener('pageshow',fit);fit()})();
@@ -618,7 +707,7 @@ async function trackSticker(n){if(!Number.isInteger(n)||n<1||n>BOOKS[book].count
 async function trackTestament(t){if(t!==0&&t!==1)return;if(testament!==t){const b=t?39:0;await selectChapter(b,1)}render();bibleScroll('bible-bookselect')}
 function bibleIntro(){return `<header class="subhero"><img src="hero-full-v35.webp" alt="엘리안 워십">${homeButton()}${alertBell()}</header><section class="bible-intro"><div class="bible-intro-copy"><div class="bible-intro-kicker">성경 읽기 · 통독관리</div><h2>말씀의 여정</h2><p>하루 한 장, 말씀과 함께 · 어린양과 함께 말씀의 여정을 걸어요.</p><button class="primary" type="button" onclick="bibleScroll('bible-bookselect')">통독 체크하기</button></div><img src="assets/bible-art.webp" alt="십자가가 놓인 성경책"></section>`}
 function biblePlatformQuick(){return `<section class="panel bible-platform-quick"><div class="bible-platform-copy"><strong>대한성서공회</strong><small>공식 성경플랫폼에서 본문 읽기</small></div><a class="bible-platform-btn" href="${BIBLE_READER}" target="_self" onclick="bibleRememberReturn()" rel="noreferrer">성경 읽기 ↗</a></section>`}
-function bibleSelectedCard(place,done){return `<section id="bible-selected" class="panel bible-selected"><div class="bible-kicker">개역개정 · 대한성서공회</div><div class="bible-title-line"><h2>${esc(place)}</h2><span class="bible-status">${done?'✓ 읽음 완료':'읽기 전'}</span></div><p class="bible-track-source">성경플랫폼에서 읽으실 책과 장을 선택해 주세요. 읽은 뒤 앱으로 돌아와 통독 기록을 체크해 주세요.</p><button class="secondary full" style="margin-top:10px" onclick="bibleScroll('bible-bookselect')">통독 체크표로 ↑</button><p class="hint">성경 본문은 대한성서공회 성경플랫폼에서 읽으실 수 있습니다. 체크표는 인터넷 연결 없이도 앱 화면이 열려 있으면 이용할 수 있습니다.</p></section>`}
+function bibleSelectedCard(place,done){return `<section id="bible-selected" class="panel bible-selected"><div class="bible-kicker">개역개정 · 대한성서공회</div><div class="bible-title-line"><h2>${esc(place)}</h2><span class="bible-status">${done?'✓ 읽음 완료':'읽기 전'}</span></div><p class="bible-track-source"><strong>안내</strong> · 성경플랫폼에서 먼저 읽고, 앱으로 돌아와 체크해 주세요.</p><button class="secondary full" style="margin-top:10px" onclick="bibleScroll('bible-bookselect')">위로 이동 ↑</button><p class="hint">인터넷이 끊겨도 앱 화면이 열려 있으면 체크표는 계속 사용할 수 있습니다.</p></section>`}
 function bible(){const b=BOOKS[book],count=[...checked].filter(x=>x.startsWith(book+':')).length,old=[...checked].filter(x=>+x.split(':')[0]<39).length,newCount=checked.size-old,done=checked.has(book+':'+chapter),place=biblePlace(book,chapter),unit=bibleUnit(book);return bibleIntro()+`<section class="panel bible-summary"><div class="bible-kicker">MY BIBLE JOURNEY</div><h2>나의 성경 통독</h2>${stats()}<div class="bible-split"><div><small>구약 39권</small><b>${old} / 929장</b><div class="bar"><span style="width:${old/929*100}%"></span></div></div><div><small>신약 27권</small><b>${newCount} / 260장</b><div class="bar"><span style="width:${newCount/260*100}%"></span></div></div></div><p class="hint">66권 · 1,189장 · 읽음 기록은 본인의 기기에만 저장됩니다.</p></section><section id="bible-bookselect" class="panel bible-bookselect"><div class="bible-kicker">MY READING STICKERS</div><h2>성경 통독 체크표</h2><div class="tabs" role="group" aria-label="구약 신약 선택"><button class="${testament===0?'sel':''}" aria-pressed="${testament===0}" onclick="trackTestament(0)">구약 39권</button><button class="${testament===1?'sel':''}" aria-pressed="${testament===1}" onclick="trackTestament(1)">신약 27권</button></div><div class="bible-track-filter"><div><label for="track-book">성경 선택</label><select id="track-book" onchange="trackSelectBook(this.value)">${BOOKS.map((x,i)=>({x,i})).filter(({i})=>testament===0?i<39:i>=39).map(({x,i})=>`<option value="${i}" ${i===book?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div><label for="track-chapter">읽을 ${unit} 선택</label><select id="track-chapter" onchange="trackSelectChapter(this.value)">${Array.from({length:b.count},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===chapter?'selected':''}>${n}${unit}${checked.has(book+':'+n)?' ✓':''}</option>`).join('')}</select></div></div>${biblePlatformQuick()}${bibleSelectedCard(place,done)}<div class="bible-track-book">${bibleBookArt(book)}<div><h2>${esc(b.name)}</h2><p class="hint">${count} / ${b.count}${unit} 읽음 · <strong class="book-current-percent">${journeyPercent(count,b.count)}%</strong></p>${journeyHTML(count,b.count,true)}${count===b.count?'<span class="book-finished">👑 이 성경 완독!</span>':''}</div></div><div class="daily-sticker-note"><b aria-hidden="true">${dailyFaithSticker()}</b><span><strong>은혜의 말씀 스티커</strong><br>42종의 성경 상징을 만나세요.</span></div><p class="hint">읽은 ${unit}의 번호를 누르면 스티커와 읽은 날짜(년.월.일)가 함께 저장됩니다. 다시 누르면 취소됩니다. 날짜가 없던 이전 기록은 — 로 표시됩니다.</p><div class="bible-track-legend"><span class="read"><i></i>읽음 완료</span><span class="selected"><i></i>선택한 ${unit}</span><span><i></i>읽기 전</span></div><div class="bible-sticker-grid" role="group" aria-label="${esc(b.name)} 읽음 체크표">${Array.from({length:b.count},(_,i)=>i+1).map(n=>{const yes=checked.has(book+':'+n);return `<button type="button" class="bible-sticker ${n===chapter?'is-current':''}" aria-pressed="${yes}" aria-label="${esc(biblePlace(book,n))} ${yes?'읽음 완료, 취소'+readingDateLabel(book+':'+n):'읽음 표시'}" onclick="trackSticker(${n})"><span>${n}${unit}</span><span class="seal" aria-hidden="true">${yes?stickerFor(book+':'+n):''}</span>${readingDateHTML(book+':'+n,yes)}</button>`}).join('')}</div><details class="bible-track-gallery" ${bibleGalleryOpen?'open':''} ontoggle="bibleGalleryOpen=this.open"><summary>성경 그림으로 선택하기 · ${testament===0?'구약 39권':'신약 27권'}</summary><div class="booklist">${BOOKS.map((x,i)=>({x,i})).filter(({i})=>testament===0?i<39:i>=39).map(({x,i})=>`<button class="book ${i===book?'sel':''}" onclick="trackSelectBook(${i})">${bibleBookArt(i)}${esc(x.name)}<small>${[...checked].filter(y=>y.startsWith(i+':')).length}/${x.count}${bibleUnit(i)}</small></button>`).join('')}</div></details></section>`}
 async function selectChapter(b,c){const v={b,c};if(last.b!==b||last.c!==c){if(!await store('last',v))return false;}book=b;chapter=c;testament=b<39?0:1;last=v;return true}async function resumeBible(){await selectChapter(last.b,last.c);go('bible');setTimeout(()=>document.querySelector('.ch.current')?.scrollIntoView({block:'center'}),50)}async function changeTestament(t){if((book<39?0:1)!==t){if(!await selectChapter(t?39:0,1))return;}testament=t;render()}async function chooseBook(b){await selectChapter(b,1);render()}async function chooseChapter(c){await selectChapter(book,c);render();bibleScroll('bible-selected')}async function toggleChapter(){let id=book+':'+chapter,next=new Set(checked);if(next.has(id))next.delete(id);else next.add(id);if(await commitFaithChapter(next,id,next.has(id)))toast(checked.has(id)?'통독 기록이 저장되었습니다.':'읽음 표시를 취소했습니다.');render()}async function moveChapter(n){let b=book,c=chapter+n;if(c>BOOKS[b].count){if(b===65)return;b++;c=1}if(c<1){if(b===0)return;b--;c=BOOKS[b].count}await selectChapter(b,c);render()}
 function praise(){return head('은혜 찬양')+feature('praise','ELIAN WORSHIP','말씀으로 드리는 예배','창작 CCM과 믿음의 고백을 담은 찬양을 만나보세요.',link('공식 채널에서 듣기',CHANNEL,'primary'))+`<div class="shortcuts"><a class="shortcut" target="_blank" rel="noopener noreferrer" href="${CHANNEL}/videos"><span>🎵</span>최신 · 전체 찬양</a><a class="shortcut" target="_blank" rel="noopener noreferrer" href="${CHANNEL}/playlists"><span>▶</span>재생목록</a><a class="shortcut" target="_blank" rel="noopener noreferrer" href="${CHANNEL}/shorts"><span>♫</span>쇼츠 찬양</a><button class="shortcut" onclick="go('mood')"><span>💗</span>마음별 찬양</button></div>`+panel(`<h2>앱에서 찬양 감상</h2><div id="player-area"><button class="primary full" onclick="openUploads()">▶ 공식 유튜브 플레이어 열기</button></div><p class="hint">유튜브 인터넷 연결 필요. 재생목록이 지원되지 않으면 공식 채널에서 감상하세요. 자동 영상 목록 동기화는 아직 적용되지 않았습니다.</p>`)}
@@ -882,7 +971,7 @@ const EW_INSTALL_SHARE_URL='https://elianworship.github.io/install.html';
 function ewShareStatus(message){const el=document.getElementById('ew-share-status');if(el)el.textContent=message;toast(message)}
 async function ewCopyInstall(){try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(EW_INSTALL_SHARE_URL);ewShareStatus('설치 주소를 복사했습니다. 카카오톡에 붙여 넣으세요.');}catch{const el=document.getElementById('ew-share-url');if(el){el.hidden=false;el.focus();el.select();}ewShareStatus('아래 주소를 길게 눌러 복사해 주세요.')}}
 async function ewShareInstall(){const data={title:'엘리안 워십 무료 앱',text:'말씀과 찬양으로 하나님과 함께하는 엘리안 워십을 소개합니다. 무료로 이용하실 수 있습니다.',url:EW_INSTALL_SHARE_URL};try{if(typeof navigator.share!=='function'||(typeof navigator.canShare==='function'&&!navigator.canShare(data))){await ewCopyInstall();return}await navigator.share(data);}catch(e){if(e?.name==='AbortError')return;await ewCopyInstall();}}
-function more(){return head('안내')+panel(`<h2>홈 화면에 설치하기</h2><p><b>안드로이드</b> · Chrome에서 앱 주소를 열고 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가.</p><p><b>아이폰</b> · Safari에서 앱 주소를 열고 공유 → 홈 화면에 추가.</p>${btn('앱 설치하기','installApp()')}<p class="hint">설치는 HTTPS로 공개한 뒤 가능합니다. 이 페이지를 Safari 또는 Chrome에서 열어 설치하세요.</p>`)+panel(ewInstallSharePanel())+panel(`<h2>알림함</h2><p class="hint">새 찬양과 개인 일정</p>${btn('알림함 열기',"go('alerts')")}`)+panel(`<h2>개인 기록 저장 및 백업</h2><p>장기 저장소(IndexedDB) 사용 중 · 이 기기에만 저장</p><p class="hint" id="ew-storage-status">저장 보호 상태 확인 중</p>${btn('기록 저장 보호 설정','ewPersistent()','secondary')}<p class="hint">기기를 바꾸거나 브라우저 데이터를 삭제하면 기록이 사라질 수 있으므로 백업 파일을 보관하세요. 감사일기, 일상 기록, 일정, 말씀 카드, 성경 통독 및 알림 설정도 포함됩니다.</p><div class="actions">${btn('백업 파일 저장','exportAll()')}${btn('백업 복원',"document.getElementById('restore').click()",'secondary')}</div><input id="restore" class="hidden" type="file" accept="application/json,.json" onchange="restoreAll(this)">`)+panel(ewAnalytics.panel())+panel(`<h2>이용 및 개인정보 보호 안내</h2><p class="hint">개인 기록의 보관, 선택적 이용 통계, 외부 서비스 및 저작권 안내를 확인하세요.</p><div class="actions">${link('개인정보처리방침','./privacy.html#privacy')}${link('이용 안내','./privacy.html#guide')}${link('저작권 안내','./privacy.html#copyright')}<a class="secondary" href="mailto:haigen@naver.com">운영자 문의 ↗</a></div><p class="hint">문의 이메일: haigen@naver.com</p>`)+panel(`<h2>엘리안 워십</h2><p>말씀과 찬양으로 하나님과 함께</p><div class="actions">${link('유튜브 공식 채널',CHANNEL)}${link('대한성서공회 성경플랫폼',BIBLE_READER)}${btn('찬양 분류 관리',"go('manage')",'secondary')}</div><p class="hint">버전 4.6 · 회원가입 없음 · 성경 본문은 대한성서공회 공식 플랫폼 연결</p>`)}
+function more(){return head('안내')+panel(`<h2>홈 화면에 설치하기</h2><p><b>안드로이드</b> · Chrome에서 앱 주소를 열고 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가.</p><p><b>아이폰</b> · Safari에서 앱 주소를 열고 공유 → 홈 화면에 추가.</p>${btn('앱 설치하기','installApp()')}<p class="hint">설치는 HTTPS로 공개한 뒤 가능합니다. 이 페이지를 Safari 또는 Chrome에서 열어 설치하세요.</p>`)+panel(ewInstallSharePanel())+panel(`<h2>알림함</h2><p class="hint">새 찬양과 개인 일정</p>${btn('알림함 열기',"go('alerts')")}`)+panel(`<h2>개인 기록 저장 및 백업</h2><p>장기 저장소(IndexedDB) 사용 중 · 이 기기에만 저장</p><p class="hint" id="ew-storage-status">저장 보호 상태 확인 중</p>${btn('기록 저장 보호 설정','ewPersistent()','secondary')}<p class="hint">기기를 바꾸거나 브라우저 데이터를 삭제하면 기록이 사라질 수 있으므로 백업 파일을 보관하세요. 감사일기, 일상 기록, 일정, 말씀 카드, 성경 통독 및 알림 설정도 포함됩니다.</p><div class="actions">${btn('백업 파일 저장','exportAll()')}${btn('백업 복원',"document.getElementById('restore').click()",'secondary')}</div><input id="restore" class="hidden" type="file" accept="application/json,.json" onchange="restoreAll(this)">`)+panel(ewAnalytics.panel())+panel(`<h2>이용 및 개인정보 보호 안내</h2><p class="hint">개인 기록의 보관, 선택적 이용 통계, 외부 서비스 및 저작권 안내를 확인하세요.</p><div class="actions">${link('개인정보처리방침','./privacy.html#privacy')}${link('이용 안내','./privacy.html#guide')}${link('저작권 안내','./privacy.html#copyright')}<a class="secondary" href="mailto:haigen@naver.com">운영자 문의 ↗</a></div><p class="hint">문의 이메일: haigen@naver.com</p>`)+panel(`<h2>엘리안 워십</h2><p>말씀과 찬양으로 하나님과 함께</p><div class="actions">${link('유튜브 공식 채널',CHANNEL)}${link('대한성서공회 성경플랫폼',BIBLE_READER)}${btn('찬양 분류 관리',"go('manage')",'secondary')}</div><p class="hint">버전 4.7 · 회원가입 없음 · 성경 본문은 대한성서공회 공식 플랫폼 연결</p>`)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});async function installApp(){if(installEvent){await installEvent.prompt();installEvent=null}else toast('브라우저 메뉴의 홈 화면에 추가를 이용해 주세요.')}function exportAll(){download(new Blob([JSON.stringify({version:1,checked:[...checked],faithStickers:cleanFaithStickers(faithStickers),readDates:cleanReadDates(readDates),journal,diaryExtras,scriptureCards,songs,last,alertPrefs,alertSeen,alertPraiseStart},null,2)],{type:'application/json'}),'elian-backup-'+dateKey()+'.json')}
 async function restoreAll(input){try{if(!input.files?.[0])return;let x=JSON.parse(await input.files[0].text());if(x.version!==1||!Array.isArray(x.checked)||!x.journal||typeof x.journal!=='object'||Array.isArray(x.journal)||!Array.isArray(x.songs))throw Error();let c=[...new Set(x.checked.filter(v=>{let [b,n]=String(v).split(':').map(Number);return Number.isInteger(b)&&Number.isInteger(n)&&BOOKS[b]&&n>=1&&n<=BOOKS[b].count}))],j=Object.fromEntries(Object.entries(x.journal).filter(([k,v])=>validReadDate(k)&&typeof v==='string')),songs2=x.songs.filter(v=>v&&typeof v.title==='string'&&/^[\w-]{11}$/.test(v.id)&&Array.isArray(v.themes)&&v.themes.every(t=>Number.isInteger(t)&&t>=0&&t<THEMES.length));const valid=new Set(c),fs=cleanFaithStickers(x.faithStickers,valid),rd=cleanReadDates(x.readDates,valid),extras=x.diaryExtras&&typeof x.diaryExtras==='object'?cleanDiaryExtras(x.diaryExtras):diaryExtras,cards=Array.isArray(x.scriptureCards)?cleanScriptureCards(x.scriptureCards):scriptureCards,l=x.last&&BOOKS[x.last.b]&&Number.isInteger(x.last.c)&&x.last.c>=1&&x.last.c<=BOOKS[x.last.b].count?{b:x.last.b,c:x.last.c}:last,prefs={...alertPrefs},seen=x.alertSeen&&typeof x.alertSeen==='object'&&!Array.isArray(x.alertSeen)?Object.fromEntries(Object.entries(x.alertSeen).filter(([k,v])=>/^(praise:|schedule:)/.test(k)&&Number.isFinite(v)&&v>=0)):alertSeen,ap=Number.isFinite(x.alertPraiseStart)&&x.alertPraiseStart>0?x.alertPraiseStart:alertPraiseStart;for(const k of Object.keys(prefs))if(typeof x.alertPrefs?.[k]==='boolean')prefs[k]=x.alertPrefs[k];if(!confirm('현재 기록을 백업 파일의 기록으로 교체할까요? 먼저 현재 기록을 백업하는 것을 권장합니다.'))return;if(!await storeBatch({checked:c,journal:j,songs:songs2,'faith-stickers':fs,'read-dates':rd,'diary-extras':extras,'scripture-cards':cards,last:l,'alert-prefs':prefs,'alert-seen':seen,'alert-praise-start':ap}))return;checked=valid;journal=j;songs=songs2;faithStickers=fs;readDates=rd;diaryExtras=extras;scriptureCards=cards;last=l;book=l.b;chapter=l.c;testament=book<39?0:1;alertPrefs=prefs;alertSeen=seen;alertPraiseStart=ap;diaryDrafts={};diaryEditing='';cardDraft=null;toast('백업을 복원했습니다.');render()}catch{toast('백업 파일을 확인해 주세요.')}finally{input.value=''}}
 async function ewPersistent(){if(!navigator.storage?.persist){toast('이 브라우저에서는 저장 보호 설정을 지원하지 않습니다.');return}try{const ok=await navigator.storage.persist();toast(ok?'기록 저장 보호가 적용되었습니다.':'브라우저에서 저장 보호를 허용하지 않았습니다. 정기적으로 백업해 주세요.');render()}catch{toast('저장 보호 설정을 확인할 수 없습니다.')}}
