@@ -628,57 +628,67 @@ html.ew-booting #ew-launch{opacity:1;visibility:visible;pointer-events:auto;tran
 }
 
 
-<style id="ew-v48-update-stamp">
-/* V4.8: compact release date in the bottom app-information line. */
-/* V5.0: fully cover the tiny decorative bell printed inside the hero artwork on every screen. */
-.ew-bell-mask{
-  position:absolute;
-  right:74px;
-  top:14px;
-  width:52px;
-  height:52px;
-  border-radius:50%;
-  background:
-    radial-gradient(circle at 46% 42%, #eef0f5 0 34%, #dde2eb 58%, #d1d9e4 77%, rgba(205,214,226,.92) 100%);
-  box-shadow:
-    0 2px 9px rgba(76,91,111,.14),
-    inset 0 0 18px rgba(255,255,255,.38);
-  z-index:3;
-  pointer-events:none;
-  filter: blur(.15px);
-}
-#app .hero>.ew-bell,
-#app .subhero>.ew-bell{
-  width:42px;
-  aspect-ratio:1;
-  background:#fff9eeec;
-  border:1px solid #fff;
-  box-shadow:0 2px 9px #0002;
-  color:#254d4c;
-  z-index:4;
-}
-#app .hero>.ew-bell svg,
-#app .subhero>.ew-bell svg{
-  opacity:1;
-}
-@media (max-width: 420px){
-  .ew-bell-mask{right:72px;top:13px;width:49px;height:49px}
-}
-@media (max-width: 380px){
-  .ew-bell-mask{right:68px;top:12px;width:45px;height:45px}
-}
-
-.page[data-page=more] .ew-version-stamp,
-.ew-version-stamp{
-  display:block;
-  margin-top:8px;
-  font-size:10px!important;
-  line-height:1.5;
-  color:#7b847e!important;
-  letter-spacing:.01em;
-}
 </style>
+<style id="ew-v51-hero-clean">
+.ew-version-stamp{display:block;margin-top:8px;font-size:10px!important;line-height:1.5;color:#7b847e!important;letter-spacing:.01em}
+html.ew-hero-cleaning #app img[src="hero-full-v35.webp"]{visibility:hidden}
 </style>
+<script id="ew-hero-cleaner">
+(()=>{
+  // All screens reuse the same 941x529 source. Reconstruct only the painted bell
+  // and its red dot in source-image coordinates, not in viewport coordinates.
+  const source='hero-full-v35.webp';
+  const root=document.documentElement;
+  root.classList.add('ew-hero-cleaning');
+  let cleanUrl='';
+  function isOriginal(el){
+    if(!(el instanceof HTMLImageElement))return false;
+    try{return new URL(el.getAttribute('src')||'',document.baseURI).pathname.endsWith('/'+source)}catch{return false}
+  }
+  function apply(){
+    if(!cleanUrl)return;
+    document.querySelectorAll('#app img').forEach(el=>{if(isOriginal(el))el.src=cleanUrl});
+  }
+  const observer=new MutationObserver(()=>apply());
+  observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  function finish(){apply();root.classList.remove('ew-hero-cleaning')}
+  const original=new Image();
+  original.onload=()=>{
+    try{
+      const w=original.naturalWidth,h=original.naturalHeight;
+      if(!w||!h)throw Error('hero size');
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(original,0,0);
+      const frame=ctx.getImageData(0,0,w,h),data=frame.data,prior=new Uint8ClampedArray(data);
+      const sx=n=>Math.round(n*w/941),sy=n=>Math.round(n*h/529);
+      const x0=sx(827),x1=sx(920),y0=sy(64),y1=sy(158);
+      const ix0=sx(843),ix1=sx(906),iy0=sy(79),iy1=sy(142);
+      const left=sx(831),right=sx(916),top=sy(68),bottom=sy(154);
+      const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+      const sample=(x,y,c)=>prior[(y*w+x)*4+c];
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+        const ax=x<ix0?smooth((x-x0)/Math.max(1,ix0-x0)):x>ix1?smooth((x1-x)/Math.max(1,x1-ix1)):1;
+        const ay=y<iy0?smooth((y-y0)/Math.max(1,iy0-y0)):y>iy1?smooth((y1-y)/Math.max(1,y1-iy1)):1;
+        const a=ax*ay;if(!a)continue;
+        const u=Math.max(0,Math.min(1,(x-left)/Math.max(1,right-left))),v=Math.max(0,Math.min(1,(y-top)/Math.max(1,bottom-top)));
+        const i=(y*w+x)*4;
+        for(let c=0;c<3;c++){
+          const horizontal=sample(left,y,c)*(1-u)+sample(right,y,c)*u;
+          const vertical=sample(x,top,c)*(1-v)+sample(x,bottom,c)*v;
+          const reconstructed=horizontal*.72+vertical*.28;
+          data[i+c]=Math.round(prior[i+c]*(1-a)+reconstructed*a);
+        }
+      }
+      ctx.putImageData(frame,0,0);
+      if(typeof canvas.toBlob==='function')canvas.toBlob(blob=>{if(blob){cleanUrl=URL.createObjectURL(blob);finish()}else{cleanUrl=canvas.toDataURL('image/png');finish()}},'image/png');
+      else{cleanUrl=canvas.toDataURL('image/png');finish()}
+    }catch(e){console.warn('Elian header repair:',e);finish()}
+  };
+  original.onerror=finish;
+  original.src=new URL(source,document.baseURI).href;
+})();
+</script>
 </head><body><div id="ew-launch" role="status" aria-label="엘리안 워십을 여는 중"><img src="icon-192.png" width="96" height="96" alt=""></div><main class="shell"><div id="app"></div><nav class="nav" aria-label="주 메뉴"><div class="navin" id="nav"></div></nav></main><script>
 (()=>{const nav=document.querySelector('.nav');const fit=()=>{const h=nav.getBoundingClientRect().height;if(nav.querySelector("button")&&h>0)document.documentElement.style.setProperty('--ew-nav-height',Math.ceil(h)+'px')};if('ResizeObserver' in window)new ResizeObserver(fit).observe(nav);window.addEventListener('resize',fit);window.addEventListener('pageshow',fit);fit()})();
 </script><div id="toast" class="toast hidden" role="status"></div><script id="ew-analytics">
@@ -735,10 +745,10 @@ function dateLabel(){let d=new Date();return `${d.getMonth()+1}월 ${d.getDate()
 const tiles=[['praise','은혜 찬양','엘리안 워십 찬양','#f9d1c5'],['bible','성경 읽기','읽음 표시 · 통독관리','#ffe6a6'],['qt','QT 묵상','말씀으로 하루를','#d4ebc8'],['diary','다이어리','감사 · 일상 · 일정','#fae2c4'],['card','말씀 카드','은혜 말씀을 공유','#e6d7f9'],['mood','마음별 찬양','상황별 · 주제별 찬양','#f6cfe3']];
 function btn(txt,fn,cls='primary'){return `<button class="${cls}" onclick="${fn}">${txt}</button>`}function link(txt,url,cls='secondary'){return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${txt} ↗</a>`}const subtitles={praise:'말씀으로 노래하는 은혜의 찬양',bible:'하루 한 장, 말씀과 함께',qt:'말씀을 마음에 새기는 시간',diary:'하나님과 함께하는 나의 모든 날',card:'마음에 새기고 간직하는 은혜의 말씀',mood:'지금 내 마음에 맞는 찬양',more:'앱 이용과 신앙 기록 안내',manage:'상황별 찬양 목록 관리',alerts:'새 찬양과 나의 일정'};
 function homeButton(){return `<button class="homebutton" type="button" onclick="go('home')" aria-label="홈으로" title="홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-7h5v7"/></svg></button>`}
-function head(title){let icon=['praise','bible','qt','diary','card','mood'].includes(page)?page:'progress';return `<header class="subhero"><img src="hero-full-v35.webp" alt="엘리안 워십">${homeButton()}${alertBell()}<span class="ew-bell-mask" aria-hidden="true"></span></header><div class="pagehead"><img src="assets/${icon}.webp" alt=""><div><h1>${title}</h1><p>${subtitles[page]||''}</p></div></div>`}
+function head(title){let icon=['praise','bible','qt','diary','card','mood'].includes(page)?page:'progress';return `<header class="subhero"><img src="hero-full-v35.webp" alt="엘리안 워십">${homeButton()}${alertBell()}</header><div class="pagehead"><img src="assets/${icon}.webp" alt=""><div><h1>${title}</h1><p>${subtitles[page]||''}</p></div></div>`}
 function feature(id,k,t,d,button=''){return `<section class="feature"><img src="assets/${id}-art.webp" alt=""><div class="copy"><div class="kicker">${k}</div><h2>${t}</h2><p>${d}</p>${button}</div></section>`}
 function panel(html){return `<section class="panel">${html}</section>`}function progress(){return checked.size/1189*100}function stats(){return `<div class="stats"><div><b>${checked.size}</b><small>읽은 장</small></div><div><b>${1189-checked.size}</b><small>남은 장</small></div><div><b>${journeyPercent(checked.size,1189)}%</b><small>통독률</small></div></div>${journeyHTML(checked.size,1189)}`}
-function home(){let d=today();return `<header class="hero"><img src="hero-full-v35.webp" alt="엘리안 워십, 말씀과 찬양으로 하나님과 함께. 푸른 옷의 여성과 아름다운 아침 풍경"><button class="hot left" aria-label="안내" onclick="go('more')">☰</button>${alertBell()}<span class="ew-bell-mask" aria-hidden="true"></span></header><div class="home-content"><div class="tiles">${tiles.map(([id,t,s,b])=>`<button class="tile" style="--tile:${b}" onclick="go('${id}')"><img src="assets/${id}.webp" alt=""><strong>${t}</strong><small>${s}</small></button>`).join('')}</div><button class="wide" onclick="go('bible')"><img src="assets/progress.webp" alt=""><div class="fill"><strong>성경 통독 현황</strong><small>전체 1,189장 중 ${checked.size.toLocaleString()}장 읽음</small>${journeyHTML(checked.size,1189,true)}</div><div class="pct">${journeyPercent(checked.size,1189,1)}%</div><span class="arrow">›</span></button><button class="wide verse" onclick="go('qt')"><div class="datebadge"><b>오늘의 말씀</b><span>${dateLabel()}</span></div><div class="fill"><div class="quote">${d[1]}</div><small>${d[0]} · 묵상 요약</small></div><span class="arrow">›</span></button><button class="wide home-shorts" type="button" hidden onclick="if(window.ewOpenHomeShorts)window.ewOpenHomeShorts();else go('praise')"><span class="home-shorts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="4"/><path d="m10 8 5 4-5 4z"/></svg></span><span class="fill"><strong>쇼츠 찬양</strong><small>짧은 영상으로 만나는 은혜</small></span><span class="arrow">›</span></button><button class="installbanner full" onclick="go('more')">홈 화면에 엘리안 워십 설치하기 ›</button></div>`}
+function home(){let d=today();return `<header class="hero"><img src="hero-full-v35.webp" alt="엘리안 워십, 말씀과 찬양으로 하나님과 함께. 푸른 옷의 여성과 아름다운 아침 풍경"><button class="hot left" aria-label="안내" onclick="go('more')">☰</button>${alertBell()}</header><div class="home-content"><div class="tiles">${tiles.map(([id,t,s,b])=>`<button class="tile" style="--tile:${b}" onclick="go('${id}')"><img src="assets/${id}.webp" alt=""><strong>${t}</strong><small>${s}</small></button>`).join('')}</div><button class="wide" onclick="go('bible')"><img src="assets/progress.webp" alt=""><div class="fill"><strong>성경 통독 현황</strong><small>전체 1,189장 중 ${checked.size.toLocaleString()}장 읽음</small>${journeyHTML(checked.size,1189,true)}</div><div class="pct">${journeyPercent(checked.size,1189,1)}%</div><span class="arrow">›</span></button><button class="wide verse" onclick="go('qt')"><div class="datebadge"><b>오늘의 말씀</b><span>${dateLabel()}</span></div><div class="fill"><div class="quote">${d[1]}</div><small>${d[0]} · 묵상 요약</small></div><span class="arrow">›</span></button><button class="wide home-shorts" type="button" hidden onclick="if(window.ewOpenHomeShorts)window.ewOpenHomeShorts();else go('praise')"><span class="home-shorts-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="4"/><path d="m10 8 5 4-5 4z"/></svg></span><span class="fill"><strong>쇼츠 찬양</strong><small>짧은 영상으로 만나는 은혜</small></span><span class="arrow">›</span></button><button class="installbanner full" onclick="go('more')">홈 화면에 엘리안 워십 설치하기 ›</button></div>`}
 const BIBLE_READER=BIBLE;
 function bibleUnit(b){return b===18?'편':'장'}
 function biblePlace(b,c){return BOOKS[b].name+' '+c+bibleUnit(b)}
@@ -1022,7 +1032,7 @@ const EW_INSTALL_SHARE_URL='https://elianworship.github.io/install.html';
 function ewShareStatus(message){const el=document.getElementById('ew-share-status');if(el)el.textContent=message;toast(message)}
 async function ewCopyInstall(){try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(EW_INSTALL_SHARE_URL);ewShareStatus('설치 주소를 복사했습니다. 카카오톡에 붙여 넣으세요.');}catch{const el=document.getElementById('ew-share-url');if(el){el.hidden=false;el.focus();el.select();}ewShareStatus('아래 주소를 길게 눌러 복사해 주세요.')}}
 async function ewShareInstall(){const data={title:'엘리안 워십 무료 앱',text:'말씀과 찬양으로 하나님과 함께하는 엘리안 워십을 소개합니다. 무료로 이용하실 수 있습니다.',url:EW_INSTALL_SHARE_URL};try{if(typeof navigator.share!=='function'||(typeof navigator.canShare==='function'&&!navigator.canShare(data))){await ewCopyInstall();return}await navigator.share(data);}catch(e){if(e?.name==='AbortError')return;await ewCopyInstall();}}
-function more(){return head('안내')+panel(`<h2>홈 화면에 설치하기</h2><p><b>안드로이드</b> · Chrome에서 앱 주소를 열고 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가.</p><p><b>아이폰</b> · Safari에서 앱 주소를 열고 공유 → 홈 화면에 추가.</p>${btn('앱 설치하기','installApp()')}<p class="hint">설치는 HTTPS로 공개한 뒤 가능합니다. 이 페이지를 Safari 또는 Chrome에서 열어 설치하세요.</p>`)+panel(ewInstallSharePanel())+panel(`<h2>알림함</h2><p class="hint">새 찬양과 개인 일정</p>${btn('알림함 열기',"go('alerts')")}`)+panel(`<h2>개인 기록 저장 및 백업</h2><p>장기 저장소(IndexedDB) 사용 중 · 이 기기에만 저장</p><p class="hint" id="ew-storage-status">저장 보호 상태 확인 중</p>${btn('기록 저장 보호 설정','ewPersistent()','secondary')}<p class="hint">기기를 바꾸거나 브라우저 데이터를 삭제하면 기록이 사라질 수 있으므로 백업 파일을 보관하세요. 감사일기, 일상 기록, 일정, 말씀 카드, 성경 통독 및 알림 설정도 포함됩니다.</p><div class="actions">${btn('백업 파일 저장','exportAll()')}${btn('백업 복원',"document.getElementById('restore').click()",'secondary')}</div><input id="restore" class="hidden" type="file" accept="application/json,.json" onchange="restoreAll(this)">`)+panel(ewAnalytics.panel())+panel(`<h2>이용 및 개인정보 보호 안내</h2><p class="hint">개인 기록의 보관, 선택적 이용 통계, 외부 서비스 및 저작권 안내를 확인하세요.</p><div class="actions">${link('개인정보처리방침','./privacy.html#privacy')}${link('이용 안내','./privacy.html#guide')}${link('저작권 안내','./privacy.html#copyright')}<a class="secondary" href="mailto:haigen@naver.com">운영자 문의 ↗</a></div><p class="hint">문의 이메일: haigen@naver.com</p>`)+panel(`<h2>엘리안 워십</h2><p>말씀과 찬양으로 하나님과 함께</p><div class="actions">${link('유튜브 공식 채널',CHANNEL)}${link('대한성서공회 성경플랫폼',BIBLE_READER)}${btn('찬양 분류 관리',"go('manage')",'secondary')}</div><p class="hint ew-version-stamp">버전 5.0 · 업데이트 2026.12.26 · 회원가입 없음 · 성경 본문은 대한성서공회 공식 플랫폼 연결</p>`)}
+function more(){return head('안내')+panel(`<h2>홈 화면에 설치하기</h2><p><b>안드로이드</b> · Chrome에서 앱 주소를 열고 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가.</p><p><b>아이폰</b> · Safari에서 앱 주소를 열고 공유 → 홈 화면에 추가.</p>${btn('앱 설치하기','installApp()')}<p class="hint">설치는 HTTPS로 공개한 뒤 가능합니다. 이 페이지를 Safari 또는 Chrome에서 열어 설치하세요.</p>`)+panel(ewInstallSharePanel())+panel(`<h2>알림함</h2><p class="hint">새 찬양과 개인 일정</p>${btn('알림함 열기',"go('alerts')")}`)+panel(`<h2>개인 기록 저장 및 백업</h2><p>장기 저장소(IndexedDB) 사용 중 · 이 기기에만 저장</p><p class="hint" id="ew-storage-status">저장 보호 상태 확인 중</p>${btn('기록 저장 보호 설정','ewPersistent()','secondary')}<p class="hint">기기를 바꾸거나 브라우저 데이터를 삭제하면 기록이 사라질 수 있으므로 백업 파일을 보관하세요. 감사일기, 일상 기록, 일정, 말씀 카드, 성경 통독 및 알림 설정도 포함됩니다.</p><div class="actions">${btn('백업 파일 저장','exportAll()')}${btn('백업 복원',"document.getElementById('restore').click()",'secondary')}</div><input id="restore" class="hidden" type="file" accept="application/json,.json" onchange="restoreAll(this)">`)+panel(ewAnalytics.panel())+panel(`<h2>이용 및 개인정보 보호 안내</h2><p class="hint">개인 기록의 보관, 선택적 이용 통계, 외부 서비스 및 저작권 안내를 확인하세요.</p><div class="actions">${link('개인정보처리방침','./privacy.html#privacy')}${link('이용 안내','./privacy.html#guide')}${link('저작권 안내','./privacy.html#copyright')}<a class="secondary" href="mailto:haigen@naver.com">운영자 문의 ↗</a></div><p class="hint">문의 이메일: haigen@naver.com</p>`)+panel(`<h2>엘리안 워십</h2><p>말씀과 찬양으로 하나님과 함께</p><div class="actions">${link('유튜브 공식 채널',CHANNEL)}${link('대한성서공회 성경플랫폼',BIBLE_READER)}${btn('찬양 분류 관리',"go('manage')",'secondary')}</div><p class="hint ew-version-stamp">버전 5.1 · 업데이트 2026.12.26 · 회원가입 없음 · 성경 본문은 대한성서공회 공식 플랫폼 연결</p>`)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});async function installApp(){if(installEvent){await installEvent.prompt();installEvent=null}else toast('브라우저 메뉴의 홈 화면에 추가를 이용해 주세요.')}function exportAll(){download(new Blob([JSON.stringify({version:1,checked:[...checked],faithStickers:cleanFaithStickers(faithStickers),readDates:cleanReadDates(readDates),journal,diaryExtras,scriptureCards,songs,last,alertPrefs,alertSeen,alertPraiseStart},null,2)],{type:'application/json'}),'elian-backup-'+dateKey()+'.json')}
 async function restoreAll(input){try{if(!input.files?.[0])return;let x=JSON.parse(await input.files[0].text());if(x.version!==1||!Array.isArray(x.checked)||!x.journal||typeof x.journal!=='object'||Array.isArray(x.journal)||!Array.isArray(x.songs))throw Error();let c=[...new Set(x.checked.filter(v=>{let [b,n]=String(v).split(':').map(Number);return Number.isInteger(b)&&Number.isInteger(n)&&BOOKS[b]&&n>=1&&n<=BOOKS[b].count}))],j=Object.fromEntries(Object.entries(x.journal).filter(([k,v])=>validReadDate(k)&&typeof v==='string')),songs2=x.songs.filter(v=>v&&typeof v.title==='string'&&/^[\w-]{11}$/.test(v.id)&&Array.isArray(v.themes)&&v.themes.every(t=>Number.isInteger(t)&&t>=0&&t<THEMES.length));const valid=new Set(c),fs=cleanFaithStickers(x.faithStickers,valid),rd=cleanReadDates(x.readDates,valid),extras=x.diaryExtras&&typeof x.diaryExtras==='object'?cleanDiaryExtras(x.diaryExtras):diaryExtras,cards=Array.isArray(x.scriptureCards)?cleanScriptureCards(x.scriptureCards):scriptureCards,l=x.last&&BOOKS[x.last.b]&&Number.isInteger(x.last.c)&&x.last.c>=1&&x.last.c<=BOOKS[x.last.b].count?{b:x.last.b,c:x.last.c}:last,prefs={...alertPrefs},seen=x.alertSeen&&typeof x.alertSeen==='object'&&!Array.isArray(x.alertSeen)?Object.fromEntries(Object.entries(x.alertSeen).filter(([k,v])=>/^(praise:|schedule:)/.test(k)&&Number.isFinite(v)&&v>=0)):alertSeen,ap=Number.isFinite(x.alertPraiseStart)&&x.alertPraiseStart>0?x.alertPraiseStart:alertPraiseStart;for(const k of Object.keys(prefs))if(typeof x.alertPrefs?.[k]==='boolean')prefs[k]=x.alertPrefs[k];if(!confirm('현재 기록을 백업 파일의 기록으로 교체할까요? 먼저 현재 기록을 백업하는 것을 권장합니다.'))return;if(!await storeBatch({checked:c,journal:j,songs:songs2,'faith-stickers':fs,'read-dates':rd,'diary-extras':extras,'scripture-cards':cards,last:l,'alert-prefs':prefs,'alert-seen':seen,'alert-praise-start':ap}))return;checked=valid;journal=j;songs=songs2;faithStickers=fs;readDates=rd;diaryExtras=extras;scriptureCards=cards;last=l;book=l.b;chapter=l.c;testament=book<39?0:1;alertPrefs=prefs;alertSeen=seen;alertPraiseStart=ap;diaryDrafts={};diaryEditing='';cardDraft=null;toast('백업을 복원했습니다.');render()}catch{toast('백업 파일을 확인해 주세요.')}finally{input.value=''}}
 async function ewPersistent(){if(!navigator.storage?.persist){toast('이 브라우저에서는 저장 보호 설정을 지원하지 않습니다.');return}try{const ok=await navigator.storage.persist();toast(ok?'기록 저장 보호가 적용되었습니다.':'브라우저에서 저장 보호를 허용하지 않았습니다. 정기적으로 백업해 주세요.');render()}catch{toast('저장 보호 설정을 확인할 수 없습니다.')}}
